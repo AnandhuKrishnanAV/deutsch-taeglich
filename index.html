@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6c800">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
+<title>Deutsch täglich</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a warm, quick coach — short German prompts, instant feedback, no clutter
+IDEA: a Berlin U-Bahn line: every lesson is a station, every day a stop on your line
+PICTURE: the yellow week-line on Heute, the station line on Lernen, the live chat on Sprechen
+COLOUR and TYPE: BVG yellow ground band, deep ink, one signal red; Archivo for titles, Inter for text
+LAYOUT: phone-first single column, cards full width, fixed bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8ef,#121418);--ink:light-dark(#15171b,#f2efe6);--card:light-dark(#ffffff,#1c1f25);--mute:light-dark(#5b5f66,#a5a9b0);--line:light-dark(#e7e1d0,#2d3139);--y:#f6c800;--yink:#15171b;--red:#d7262f;--ok:light-dark(#17804a,#4fd08a);--okbg:light-dark(#e2f4e9,#11301e);--bad:light-dark(#c01f28,#ff7a80);--badbg:light-dark(#fbe3e4,#3a1518)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,44px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:18px;font-weight:600}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a.tile,a.btn{text-decoration:none;color:inherit}a.btn{color:var(--yink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{background:var(--y);color:var(--yink);padding:14px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 20px Archivo,sans-serif;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--yink);color:var(--y);font-style:normal;font-size:15px}
+.pill{font-size:14px;font-weight:600;background:rgba(0,0,0,.08);padding:6px 12px;border-radius:99px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 24px}
+.hero{background:var(--y);color:var(--yink);margin:-18px calc(-1*max(4vw,14px)) 18px;padding:8px max(5vw,18px) 26px}
+.hero p{margin:0 0 18px;font-size:17px}
+.week{position:relative;display:flex;justify-content:space-between}
+.week::before{content:"";position:absolute;left:14px;right:14px;top:11px;height:6px;border-radius:3px;background:var(--yink)}
+.st{position:relative;display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:600}
+.st b{width:28px;height:28px;border-radius:50%;background:var(--y);border:5px solid var(--yink)}
+.st.on b{background:var(--red);border-color:var(--yink)}
+.st.now span{text-decoration:underline 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.lab{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.mute{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:104px}
+.tile b{display:block;font:600 17px Archivo,sans-serif;margin-bottom:4px}
+.tile span{font-size:14px;color:var(--mute)}
+.tile:active,.btn:active,.opt:active{transform:scale(.98)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.btn.y{background:var(--y);color:var(--yink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.wotd{display:flex;align-items:center;gap:14px}
+.wotd .e{font-size:46px;line-height:1}
+.spk{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;flex:none}
+.spk svg,.btn svg{width:20px;height:20px}
+select,input[type=text],textarea{min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;width:100%}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.sw{width:52px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-pressed=true]{background:var(--ok)}.sw[aria-pressed=true]::after{left:25px}
+/* runner */
+.rh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-weight:600}
+.back{background:none;border:0;padding:10px 0;min-height:44px;font-weight:600;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--y);transition:width .3s}
+.pic{font-size:84px;line-height:1.1;text-align:center;margin:4px 0 8px}
+.q{font-size:20px;font-weight:500;margin:0 0 14px}
+.blank{display:inline-block;min-width:64px;border-bottom:3px solid var(--y);text-align:center;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;text-align:left;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:17px}
+.opt.sm{font-size:15px;min-height:48px;padding:10px 12px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.opt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.opt.done{opacity:.55}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.ans{min-height:58px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:500}
+.chip.ghost{opacity:.2}
+.ph{color:var(--mute);font-size:14px;padding:10px 6px}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.match>div{display:grid;gap:8px;align-content:start}
+.end{text-align:center;padding:24px 10px}
+.end .big{font:800 64px Archivo,sans-serif}
+/* lessons line */
+.line{position:relative;padding-left:44px}
+.line::before{content:"";position:absolute;left:15px;top:20px;bottom:20px;width:6px;border-radius:3px;background:var(--y)}
+.stop{position:relative;display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.stop::before{content:"";position:absolute;left:-40px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;background:var(--card);border:5px solid var(--ink)}
+.stop.done::before{background:var(--red)}
+.stop b{display:block;font:600 17px Archivo,sans-serif}
+.stop span{font-size:14px;color:var(--mute)}
+.lv{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--y);color:var(--yink);margin-left:6px;vertical-align:2px}
+.body p{margin:0 0 12px}
+.ex{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ex div{flex:1}.ex small{display:block;color:var(--mute);font-size:14px}
+/* story */
+.story p{font-size:18px;line-height:1.7;margin:0 0 14px}
+.gl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;font-size:15px}
+.gl b{font-weight:600}
+/* chat */
+.log{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.bub{max-width:88%;padding:12px 14px;border-radius:16px;font-size:17px}
+.bub.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.me{align-self:flex-end;background:var(--y);color:var(--yink);border-bottom-right-radius:4px}
+.bub.sys{align-self:center;font-size:14px;color:var(--mute);background:none}
+.bub .tools{display:flex;justify-content:flex-end;margin-top:4px}
+.bub .spk{width:36px;height:36px}
+.fix{align-self:flex-end;max-width:88%;font-size:14.5px;background:var(--badbg);border-radius:12px;padding:8px 12px;margin-top:-4px}
+.okm{align-self:flex-end;font-size:13px;color:var(--ok);font-weight:600;margin-top:-6px}
+.typing{align-self:flex-start;color:var(--mute);font-size:15px}
+.composer{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0 4px;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{resize:none;min-height:52px;max-height:140px}
+.mic{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+.mic svg{width:26px;height:26px}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(215,38,47,.5)}100%{box-shadow:0 0 0 16px rgba(215,38,47,0)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none;outline:4px solid var(--red)}.bar i{transition:none}}
+.send{flex:none;width:56px;height:56px;border-radius:14px;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.send svg{width:22px;height:22px}
+.sc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.sc b{display:block;font:600 17px Archivo,sans-serif}.sc span{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;min-height:64px}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--ink)}
+nav a.on svg{color:var(--red)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.top{padding-top:calc(12px + env(safe-area-inset-top))}
+.tr{display:flex;align-items:center;gap:4px}.brand{white-space:nowrap;flex:none}
+.gear{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--yink)}.gear svg{width:22px;height:22px}
+.warn{border:2px solid var(--y)}
+.steps{margin:0 0 12px;padding-left:20px}.steps li{margin-bottom:6px}
+.keyrow{display:flex;gap:8px}.keyrow .btn{flex:none}
+a{color:inherit}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 2px}
+.stats b{display:block;font:800 22px Archivo,sans-serif}.stats span{font-size:13px;color:var(--mute)}
+.cbar{display:grid;grid-template-columns:8.6em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.cbar i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.cbar i b{display:block;height:100%;background:var(--red)}
+.cbar em{font-style:normal;text-align:right;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{background:var(--y);color:var(--yink);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.recst{min-height:22px;font-size:14px;color:var(--mute);margin:4px 0 8px}
+.btools{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:6px}
+.mini{min-height:36px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-size:13px;font-weight:600}
+.tr-txt{font-size:14.5px;color:var(--mute);margin-top:6px;font-style:italic}
+.neu{font-size:13px;color:var(--mute);margin-top:6px}
+.tag{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:var(--bad)}
+.lv.red{background:var(--red);color:#fff}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
+.danger{color:var(--bad)!important;border-color:var(--bad)!important}
+.tile.hi{border:2px solid var(--y)}
+.bub.ai .spk{width:36px;height:36px}
+@media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><i>D</i>Deutsch täglich</div><div class="tr"><div class="pill" id="pill">0 Tage · 0 XP</div><a class="gear" href="#einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></header>
+<main id="view"><p class="mute">Lädt …</p></main>
+<nav id="nav">
+<a href="#heute" data-v="heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Heute</a>
+<a href="#lesen" data-v="lesen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Lesen</a>
+<a href="#sprechen" data-v="sprechen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>Sprechen</a>
+<a href="#lernen" data-v="lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 0 1 4 4M18 14.5A4 4 0 0 1 14 18H8.5"/></svg>Lernen</a>
+<a href="#ueben" data-v="ueben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>Üben</a>
+</nav>
+<script>
+{
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>';
+const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const dayNo=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
+const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
+const KEY='deutsch-taeglich-v2';
+const st={xp:0,days:[],level:'B2',slow:false,auto:true,autoSend:true,key:'',model:'openai/gpt-oss-120b',voice:'',stories:{},done:{},profile:{},mistakes:[],words:[],convs:[],results:[],cur:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+st.profile=Object.assign({summary:'',focus:[],interests:[],level:''},st.profile||{});
+function save(){const s=()=>localStorage.setItem(KEY,JSON.stringify(st));try{s()}catch(e){try{st.convs=st.convs.slice(-12);st.results=st.results.slice(-150);s()}catch(_){}}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+function streak(){let n=0;const d=new Date();if(!st.days.includes(fmt(d)))d.setDate(d.getDate()-1);while(st.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderTop(){const s=streak();$('#pill').textContent=`${s} ${s===1?'Tag':'Tage'} · ${st.xp} XP`}
+function addXP(n){st.xp+=n;const t=today();if(!st.days.includes(t))st.days.push(t);st.days=st.days.slice(-120);save();renderTop()}
+let active=false;
+
+/* ---------- Free AI via Groq (key stays on this phone) ---------- */
+const FALLBACK='llama-3.3-70b-versatile';
+function parseJSON(t){t=String(t).replace(/<think>[\s\S]*?<\/think>/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{code:'parse',text:t};try{return JSON.parse(t.slice(a,b+1))}catch(e){throw{code:'parse',text:t}}}
+async function groqChat(messages,o={}){
+  if(!st.key)throw{code:'no_key'};
+  const models=[o.model||st.model];if(!o.model&&models[0]!==FALLBACK)models.push(FALLBACK);
+  let last={code:'unknown'};
+  for(const model of models){
+    for(const useJson of (o.json===false?[false]:[true,false])){
+      const body={model,messages,temperature:o.temp??0.7,max_completion_tokens:o.max||1200};
+      if(useJson)body.response_format={type:'json_object'};
+      if(/gpt-oss/.test(model))body.reasoning_effort='low';
+      if(/qwen/.test(model))body.reasoning_format='hidden';
+      let r;
+      try{r=await fetch('/api/ai?op=chat',{method:'POST',headers:{'Content-Type':'application/json','x-groq-key':st.key},body:JSON.stringify(body),signal:o.signal})}catch(e){throw{code:'offline'}}
+      if(r.ok){
+        const j=await r.json().catch(()=>({}));const t=j.choices?.[0]?.message?.content||'';
+        if(o.json===false)return t.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+        try{return parseJSON(t)}catch(e){last=e;continue}
+      }
+      if(r.status===401)throw{code:'bad_key'};
+      last={code:r.status===429?'rate_limited':'http_'+r.status};
+      if(r.status===400&&useJson)continue;
+      break;
+    }
+  }
+  throw last;
+}
+const HALLU=/untertitel|zdf|amara|copyright|abonnier|fürs zuschauen|für's zuschauen/i;
+async function transcribe(blob){
+  if(!st.key)throw{code:'no_key'};
+  const ext=/mp4|m4a|aac/.test(blob.type)?'mp4':/ogg/.test(blob.type)?'ogg':/wav/.test(blob.type)?'wav':'webm';
+  const fd=new FormData();
+  fd.append('file',blob,'rede.'+ext);fd.append('model','whisper-large-v3');fd.append('language','de');
+  fd.append('response_format','json');fd.append('temperature','0');fd.append('prompt','Ein Gespräch auf Deutsch zwischen zwei Personen.');
+  let r;try{r=await fetch('/api/ai?op=stt',{method:'POST',headers:{'x-groq-key':st.key},body:fd})}catch(e){throw{code:'offline'}}
+  if(r.status===401)throw{code:'bad_key'};if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'http_'+r.status};
+  const j=await r.json().catch(()=>({}));return String(j.text||'').trim();
+}
+
+/* ---------- Recording (microphone) ---------- */
+let rec=null,recStream=null,chunks=[],recStart=0;
+async function startRec(){
+  stopSpeak();
+  recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  rec=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined);chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.start();recStart=Date.now();
+}
+function stopRec(){return new Promise(res=>{if(!rec)return res(null);const r=rec;r.onstop=()=>{try{recStream.getTracks().forEach(t=>t.stop())}catch(e){}const blob=new Blob(chunks,{type:r.mimeType||'audio/webm'});rec=null;res({blob,ms:Date.now()-recStart})};r.stop()})}
+function cancelRec(){if(rec){try{rec.onstop=null;rec.stop();recStream.getTracks().forEach(t=>t.stop())}catch(e){}rec=null}clearInterval(recTimer)}
+let recTimer=null;
+
+/* ---------- Voice output (free, built into the phone) ---------- */
+let deVoices=[];
+function loadVoices(){try{deVoices=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch(e){}}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',()=>{loadVoices();if(location.hash==='#einstellungen'&&!active)route()})}catch(e){}}
+function pickVoice(){return deVoices.find(v=>v.name===st.voice)||deVoices.find(v=>/google/i.test(v.name))||deVoices.find(v=>/premium|enhanced|verbessert|anna|helena|petra|markus|yannick/i.test(v.name))||deVoices[0]}
+function utter(text,rate){const u=new SpeechSynthesisUtterance(String(text).slice(0,3000));u.lang='de-DE';const v=pickVoice();if(v)u.voice=v;u.rate=rate||(st.slow?.82:1);return u}
+function speak(text,rate){try{speechSynthesis.cancel();speechSynthesis.speak(utter(text,rate))}catch(e){}}
+function speakLines(lines){try{speechSynthesis.cancel();lines.forEach(l=>speechSynthesis.speak(utter(l)))}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+let unlocked=false;
+document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},{capture:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();speak(b.dataset.say,b.dataset.rate?+b.dataset.rate:undefined)}});
+
+/* ---------- Learner memory (stored only on this phone) ---------- */
+const CATS=['Artikel','Kasus','Adjektivendung','Verbform','Wortstellung','Präposition','Zeitform','Wortwahl','Rechtschreibung','Sonstiges'];
+const CAT_LESSON={Artikel:'artikel',Kasus:'kasus',Adjektivendung:'adj',Wortstellung:'wort','Präposition':'vprep',Zeitform:'werden',Verbform:'werden'};
+function catCounts(days){const since=Date.now()-(days||30)*864e5,c={};st.mistakes.filter(m=>m.ts>since).forEach(m=>{c[m.cat]=(c[m.cat]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function addWord(de,en,src){de=String(de||'').trim();en=String(en||'').trim();if(!de||!en||de.length>60)return false;const k=de.toLowerCase();if(st.words.some(w=>w.de.toLowerCase()===k))return false;st.words.push({de,en,ts:Date.now(),s:0,due:Date.now(),src:src||''});if(st.words.length>900)st.words.shift();return true}
+function dueWords(n){const now=Date.now();return st.words.filter(w=>w.due<=now).sort((a,b)=>a.s-b.s||a.due-b.due).slice(0,n)}
+function gradeWord(w,ok){w.s=ok?Math.min((w.s||0)+1,6):0;w.due=Date.now()+[0,1,2,4,8,16,32][w.s]*864e5-36e5;w.seen=(w.seen||0)+1}
+function memoryBrief(){
+  const p=st.profile,cats=catCounts(30).slice(0,5),recent=st.mistakes.slice(-6),words=dueWords(8),conv=st.convs.filter(c=>c.summary).slice(-3);
+  return [`Eingestelltes Niveau: ${st.level}${p.level?`, zuletzt geschätzt: ${p.level}`:''}`,
+    p.summary?`Lernprofil: ${p.summary}`:'Lernprofil: noch neu, kaum Daten.',
+    p.interests.length?`Leben und Interessen: ${p.interests.join(', ')}`:'',
+    cats.length?`Häufigste Fehlertypen (30 Tage): ${cats.map(([c,n])=>c+' ×'+n).join(', ')}`:'',
+    recent.length?`Letzte Fehler (gesagt → richtig): ${recent.map(m=>`„${m.said}“ → „${m.better}“`).join(' | ')}`:'',
+    words.length?`Wörter, die gerade gelernt werden: ${words.map(w=>w.de).join(', ')}`:'',
+    conv.length?`Frühere Gespräche: ${conv.map(c=>`(${new Date(c.ts).toLocaleDateString('de-DE')}, ${c.title}) ${c.summary}`).join(' ')}`:'',
+    p.focus.length?`Aktueller Lernfokus: ${p.focus.join('; ')}`:''].filter(Boolean).join('\n');
+}
+
+/* ---------- Data: vocabulary ---------- */
+const VOC=`🍎|der|Apfel|Äpfel|apple;🍌|die|Banane|Bananen|banana;🍞|das|Brot|Brote|bread;🧀|der|Käse|Käse|cheese;🥛|die|Milch||milk;🥚|das|Ei|Eier|egg;🍋|die|Zitrone|Zitronen|lemon;🥕|die|Karotte|Karotten|carrot;🍅|die|Tomate|Tomaten|tomato;🥔|die|Kartoffel|Kartoffeln|potato;☕|der|Kaffee|Kaffees|coffee;🍵|der|Tee|Tees|tea;🍰|der|Kuchen|Kuchen|cake;🧈|die|Butter||butter;🥒|die|Gurke|Gurken|cucumber;🍇|die|Traube|Trauben|grape;🍓|die|Erdbeere|Erdbeeren|strawberry;🧅|die|Zwiebel|Zwiebeln|onion;🍷|der|Wein|Weine|wine;🥄|der|Löffel|Löffel|spoon;🐶|der|Hund|Hunde|dog;🐱|die|Katze|Katzen|cat;🐦|der|Vogel|Vögel|bird;🐟|der|Fisch|Fische|fish;🐴|das|Pferd|Pferde|horse;🐭|die|Maus|Mäuse|mouse;🐷|das|Schwein|Schweine|pig;🐮|die|Kuh|Kühe|cow;🏠|das|Haus|Häuser|house;🚪|die|Tür|Türen|door;🪟|das|Fenster|Fenster|window;🛏️|das|Bett|Betten|bed;🪑|der|Stuhl|Stühle|chair;💡|die|Lampe|Lampen|lamp;🔑|der|Schlüssel|Schlüssel|key;📖|das|Buch|Bücher|book;✏️|der|Bleistift|Bleistifte|pencil;📱|das|Handy|Handys|mobile phone;💻|der|Laptop|Laptops|laptop;⌚|die|Uhr|Uhren|watch;👓|die|Brille|Brillen|glasses;👜|die|Tasche|Taschen|bag;👟|der|Schuh|Schuhe|shoe;🧦|die|Socke|Socken|sock;🧥|die|Jacke|Jacken|jacket;🎩|der|Hut|Hüte|hat;☂️|der|Regenschirm|Regenschirme|umbrella;🚗|das|Auto|Autos|car;🚲|das|Fahrrad|Fahrräder|bicycle;🚌|der|Bus|Busse|bus;🚆|der|Zug|Züge|train;✈️|das|Flugzeug|Flugzeuge|airplane;🚢|das|Schiff|Schiffe|ship;🌳|der|Baum|Bäume|tree;🌸|die|Blume|Blumen|flower;☀️|die|Sonne||sun;🌙|der|Mond|Monde|moon;⭐|der|Stern|Sterne|star;🌧️|der|Regen||rain;❄️|der|Schnee||snow;⛰️|der|Berg|Berge|mountain;🌊|das|Meer|Meere|sea;🏥|das|Krankenhaus|Krankenhäuser|hospital;✉️|der|Brief|Briefe|letter;🎁|das|Geschenk|Geschenke|gift;⚽|der|Ball|Bälle|ball;🎸|die|Gitarre|Gitarren|guitar;🕯️|die|Kerze|Kerzen|candle;✂️|die|Schere|Scheren|scissors;🔨|der|Hammer|Hämmer|hammer;🧳|der|Koffer|Koffer|suitcase;🎂|die|Torte|Torten|cake (layered)`.split(';').map(r=>{const[e,a,w,p,en]=r.split('|');return{e,a,w,p,en}});
+
+/* ---------- Data: lessons ---------- */
+const L=[
+{id:'artikel',t:'Der, die oder das?',lv:'A2–B1',sum:'Endungen verraten den Artikel',body:[
+'<b>die</b>: Nomen auf -ung, -heit, -keit, -schaft, -ion, -tät, -ik, -ei und die meisten auf -e (die Wohnung, die Freiheit, die Lampe).',
+'<b>das</b>: Verkleinerungen auf -chen/-lein, Nomen auf -um, -ment, meist -nis, und Verben als Nomen (das Mädchen, das Zentrum, das Essen).',
+'<b>der</b>: Tage, Monate, Jahreszeiten; Nomen auf -ling, -ismus, -or, -ig; Personen auf -er (der Montag, der Frühling, der Lehrer).',
+'Bei zusammengesetzten Wörtern bestimmt das <b>letzte Wort</b> den Artikel: das Haus + die Tür → <b>die</b> Haustür.'],
+ex:[['die Zeitung','the newspaper'],['das Mädchen','the girl'],['der Frühling','spring'],['die Haustür','the front door'],['das Dokument','the document']],
+quiz:[{k:'mc',q:'___ Meinung',o:['der','die','das'],a:1,x:'-ung → die'},{k:'mc',q:'___ Zentrum',o:['der','die','das'],a:2,x:'-um → das'},{k:'mc',q:'___ Montag',o:['der','die','das'],a:0,x:'Wochentage sind maskulin.'},{k:'mc',q:'___ Fahrkartenautomat',o:['der','die','das'],a:0,x:'Letztes Wort: der Automat.'},{k:'mc',q:'___ Freundschaft',o:['der','die','das'],a:1,x:'-schaft → die'},{k:'mc',q:'___ Häuschen',o:['der','die','das'],a:2,x:'-chen → immer das'}]},
+{id:'kasus',t:'Akkusativ, Dativ, Wechselpräpositionen',lv:'B1',sum:'Wo? oder Wohin?',body:[
+'Immer <b>Akkusativ</b>: durch, für, gegen, ohne, um.',
+'Immer <b>Dativ</b>: aus, bei, mit, nach, seit, von, zu (und gegenüber).',
+'<b>Wechselpräpositionen</b>: an, auf, hinter, in, neben, über, unter, vor, zwischen. <b>Wohin?</b> (Ziel, Bewegung) → Akkusativ. <b>Wo?</b> (Position) → Dativ.',
+'Typische Paare: legen/liegen, stellen/stehen, setzen/sitzen, hängen/hängen.'],
+ex:[['Ich lege das Buch auf den Tisch.','Wohin? → Akkusativ'],['Das Buch liegt auf dem Tisch.','Wo? → Dativ'],['Sie fährt mit dem Fahrrad zur Arbeit.','mit + Dativ'],['Das Geschenk ist für meinen Bruder.','für + Akkusativ']],
+quiz:[{k:'gap',q:'Ich hänge das Bild an ___ Wand.',o:['die','der','den'],a:0,x:'Wohin? → Akkusativ: die Wand'},{k:'gap',q:'Das Bild hängt an ___ Wand.',o:['die','der','dem'],a:1,x:'Wo? → Dativ: der Wand'},{k:'gap',q:'Wir gehen ohne ___ Chef essen.',o:['den','dem','der'],a:0,x:'ohne + Akkusativ'},{k:'gap',q:'Seit ___ Jahr wohne ich in Berlin.',o:['ein','einem','einen'],a:1,x:'seit + Dativ'},{k:'gap',q:'Die Katze springt auf ___ Sofa.',o:['dem','das','den'],a:1,x:'Wohin? → Akkusativ: das Sofa'},{k:'gap',q:'Er wohnt bei ___ Eltern.',o:['seinen','seine','seiner'],a:0,x:'bei + Dativ Plural: seinen Eltern'}]},
+{id:'adj',t:'Adjektivendungen',lv:'B1–B2',sum:'-e oder -en … oder doch -er?',body:[
+'<b>Nach der/die/das</b>: Nominativ Singular und Akkusativ feminin/neutral → <b>-e</b>. Sonst überall <b>-en</b> (der alte Mann, den alten Mann, mit dem alten Mann, die alten Männer).',
+'<b>Nach ein/kein/mein</b>: Wo der Artikel keine Endung zeigt, zeigt sie das Adjektiv: ein alt<b>er</b> Mann, ein klein<b>es</b> Kind. Sonst wie oben.',
+'<b>Ohne Artikel</b>: Das Adjektiv trägt die Endung des Artikels: kalt<b>er</b> Kaffee, mit kalt<b>em</b> Wasser, frisch<b>e</b> Brötchen.',
+'Merksatz: Das Signal (r, s, m, e) muss einmal sichtbar sein – am Artikel oder am Adjektiv.'],
+ex:[['Ich trinke den heißen Tee.','I am drinking the hot tea.'],['Das ist ein schönes Haus.','That is a beautiful house.'],['Mit freundlichen Grüßen','Kind regards'],['Wir suchen eine günstige Wohnung.','We are looking for an affordable flat.']],
+quiz:[{k:'gap',q:'Ich habe einen ___ Laptop. (neu)',o:['neue','neuen','neuer'],a:1,x:'Akkusativ maskulin → -en'},{k:'gap',q:'Das ist ein ___ Auto. (neu)',o:['neues','neue','neuen'],a:0,x:'ein zeigt keine Endung → -es'},{k:'gap',q:'Mit dem ___ Fahrrad fahre ich zur Arbeit. (alt)',o:['alte','altem','alten'],a:2,x:'Dativ nach dem → -en'},{k:'gap',q:'___ Brot schmeckt am besten. (frisch)',o:['Frische','Frisches','Frischen'],a:1,x:'Ohne Artikel, neutral → -es'},{k:'gap',q:'Die ___ Kinder spielen draußen. (klein)',o:['kleine','kleinen','kleiner'],a:1,x:'Plural nach die → -en'},{k:'gap',q:'Er trinkt gern ___ Milch. (kalt)',o:['kalte','kalter','kalten'],a:0,x:'Ohne Artikel, Akkusativ feminin → -e'}]},
+{id:'wort',t:'Wortstellung: Haupt- und Nebensatz',lv:'B1',sum:'Verb auf Position 2 – oder am Ende',body:[
+'<b>Hauptsatz</b>: Das konjugierte Verb steht auf Position 2. Steht etwas anderes vorne, kommt das Subjekt nach dem Verb: <i>Heute gehe ich ins Kino.</i>',
+'<b>Nebensatz</b> (weil, dass, obwohl, wenn, als, ob …): Das konjugierte Verb steht am Ende: <i>…, weil ich müde bin.</i> Mit Modalverb: <i>…, weil ich arbeiten muss.</i>',
+'Steht der Nebensatz vorne, folgt direkt das Verb: <i>Wenn es regnet, bleibe ich zu Hause.</i>',
+'<b>und, aber, oder, denn, sondern</b>: Position 0, keine Umstellung. <b>deshalb, trotzdem, dann, außerdem</b>: Position 1, Verb direkt danach: <i>Ich bin krank, deshalb bleibe ich zu Hause.</i>'],
+ex:[['Heute gehe ich ins Kino.','Today I am going to the cinema.'],['Ich lerne Deutsch, weil ich in Berlin wohne.','… because I live in Berlin.'],['Wenn es regnet, bleibe ich zu Hause.','If it rains, I stay at home.']],
+quiz:[{k:'mc',q:'Welcher Satz ist korrekt?',o:['Ich lerne Deutsch, weil ich in Berlin wohne.','Ich lerne Deutsch, weil ich wohne in Berlin.','Ich lerne Deutsch, weil wohne ich in Berlin.'],a:0,x:'Nebensatz → Verb am Ende.'},{k:'tf',q:'„Ich war müde, deshalb ich bin früh ins Bett gegangen.“',a:false,x:'Nach deshalb kommt das Verb: deshalb bin ich …'},{k:'tf',q:'„Obwohl es kalt war, sind wir spazieren gegangen.“',a:true,x:'Nebensatz vorne → danach direkt das Verb.'},{k:'order',w:'Heute gehe ich mit meiner Freundin ins Kino.'},{k:'gap',q:'Ich weiß nicht, ___ er heute Zeit hat.',o:['ob','dass','wenn'],a:0,x:'Indirekte Ja/Nein-Frage → ob'},{k:'order',w:'Wenn ich Zeit habe, koche ich gern.'}]},
+{id:'werden',t:'„werden“ – vier Gesichter',lv:'B1–B2',sum:'Vollverb, Futur, Passiv, Konjunktiv',body:[
+'<b>Vollverb</b> (to become): Ich werde Lehrer. Es wird kalt. Präteritum: <i>wurde</i>, Perfekt: <i>ist geworden</i>.',
+'<b>Futur I</b>: werden + Infinitiv: Ich werde morgen anrufen. Auch als Vermutung: Er wird wohl krank sein.',
+'<b>Passiv</b>: werden + Partizip II: Das Haus wird gebaut. Präteritum: wurde gebaut. Perfekt: ist gebaut <b>worden</b> (nicht geworden!).',
+'<b>Konjunktiv II</b>: würde + Infinitiv: Ich würde gern mitkommen.',
+'Präsens: ich werde, du wirst, er wird, wir werden, ihr werdet, sie werden. Präteritum: wurde, wurdest, wurde, wurden, wurdet, wurden.'],
+ex:[['Es wird langsam dunkel.','It is slowly getting dark.'],['Die Brücke wurde 2020 gebaut.','The bridge was built in 2020.'],['Ich würde gern nach Wien fahren.','I would like to go to Vienna.']],
+quiz:[{k:'gap',q:'Du ___ bestimmt eine gute Ärztin.',o:['wirst','wird','werdest'],a:0,x:'du wirst'},{k:'gap',q:'Letztes Jahr ___ die Brücke repariert.',o:['wird','wurde','würde'],a:1,x:'Passiv Präteritum'},{k:'gap',q:'Wenn ich Zeit hätte, ___ ich dich besuchen.',o:['werde','wurde','würde'],a:2,x:'Konjunktiv II'},{k:'mc',q:'Welche Funktion hat „werden“ in: „Morgen wird es regnen.“?',o:['Futur','Passiv','Konjunktiv II'],a:0,x:'werden + Infinitiv → Futur'},{k:'gap',q:'Der Brief ist schon geschickt ___.',o:['geworden','worden','wurden'],a:1,x:'Passiv Perfekt → worden'},{k:'gap',q:'Wir ___ im Mai Eltern.',o:['werden','wurden','würden'],a:0,x:'Vollverb im Präsens mit Zukunftsbedeutung'}]},
+{id:'k2',t:'Konjunktiv II',lv:'B2',sum:'Wünsche, Bitten, Irreales',body:[
+'Für <b>Wünsche, höfliche Bitten und Irreales</b>: Wenn ich mehr Zeit hätte, würde ich reisen.',
+'Meist <b>würde + Infinitiv</b>. Eigene Formen bei häufigen Verben: wäre, hätte, könnte, müsste, dürfte, sollte, wüsste, käme, ginge.',
+'<b>Höflich</b>: Könnten Sie mir helfen? Ich hätte gern einen Kaffee.',
+'<b>Vergangenheit</b>: hätte/wäre + Partizip II: Wenn ich das gewusst hätte, wäre ich früher gekommen.',
+'Ratschlag: An deiner Stelle würde ich … / Du solltest …'],
+ex:[['Könnten Sie mir bitte helfen?','Could you please help me?'],['Wenn ich reich wäre, würde ich reisen.','If I were rich, I would travel.'],['An deiner Stelle würde ich anrufen.','If I were you, I would call.']],
+quiz:[{k:'gap',q:'Wenn ich reich ___, würde ich ein Haus kaufen.',o:['bin','wäre','würde'],a:1,x:'sein → wäre'},{k:'gap',q:'___ Sie mir bitte das Salz geben?',o:['Können','Könnten','Konnten'],a:1,x:'Höfliche Bitte → Konjunktiv II'},{k:'gap',q:'Ich ___ gern ein Glas Wasser.',o:['habe','hätte','hatte'],a:1,x:'Höflich bestellen: Ich hätte gern …'},{k:'gap',q:'Wenn du früher gekommen ___, hättest du ihn gesehen.',o:['wärst','hättest','würdest'],a:0,x:'kommen bildet das Perfekt mit sein → wärst'},{k:'tf',q:'„Wenn ich Zeit hätte, ich würde mitkommen.“',a:false,x:'Nach dem Nebensatz kommt das Verb: würde ich …'},{k:'order',w:'An deiner Stelle würde ich den Job annehmen.'}]},
+{id:'passiv',t:'Passiv',lv:'B2',sum:'Was passiert – nicht wer es tut',body:[
+'<b>Vorgangspassiv</b>: werden + Partizip II. Der Vorgang steht im Fokus: Die Rechnung wird bezahlt.',
+'Zeiten: wird gemacht · wurde gemacht · ist gemacht worden · wird gemacht werden.',
+'Mit <b>Modalverb</b>: Das Formular muss unterschrieben werden.',
+'<b>Zustandspassiv</b>: sein + Partizip II, das Ergebnis: Die Tür ist geschlossen.',
+'Person mit <b>von</b> + Dativ, Ursache/Mittel mit <b>durch</b> + Akkusativ: Das Dorf wurde durch das Hochwasser zerstört.'],
+ex:[['Hier wird nicht geraucht.','No smoking here.'],['Das Formular muss unterschrieben werden.','The form must be signed.'],['Das Geschäft ist geschlossen.','The shop is closed.']],
+quiz:[{k:'gap',q:'Die Pakete ___ morgen geliefert.',o:['wird','werden','wurden'],a:1,x:'Plural, Präsens mit Zukunftsbedeutung'},{k:'gap',q:'Das Formular muss bis Freitag ausgefüllt ___.',o:['werden','worden','wird'],a:0,x:'Modalverb + Partizip II + werden'},{k:'gap',q:'Der Roman wurde ___ einer jungen Autorin geschrieben.',o:['von','durch','mit'],a:0,x:'Person → von'},{k:'mc',q:'Welcher Satz ist Zustandspassiv?',o:['Das Geschäft ist geschlossen.','Das Geschäft wird geschlossen.','Das Geschäft schließt.'],a:0,x:'sein + Partizip II'},{k:'tf',q:'„Das Auto ist gestern repariert geworden.“',a:false,x:'Passiv Perfekt → worden'},{k:'order',w:'In Deutschland wird viel Brot gegessen.'}]},
+{id:'relativ',t:'Relativsätze',lv:'B1–B2',sum:'der, den, dem, dessen …',body:[
+'Ein Relativsatz beschreibt ein Nomen genauer. Das Verb steht am Ende: Der Mann, der dort steht, ist mein Chef.',
+'<b>Genus und Zahl</b> kommen vom Bezugswort, der <b>Kasus</b> aus dem Relativsatz.',
+'Nom. der/die/das/die · Akk. den/die/das/die · Dat. dem/der/dem/<b>denen</b> · Gen. dessen/deren/dessen/deren.',
+'Mit Präposition: die Stadt, in der ich wohne. Nach alles, etwas, nichts: <b>was</b>. Nach Orten oft: <b>wo</b>.'],
+ex:[['Das ist die Kollegin, mit der ich arbeite.','… with whom I work.'],['Das ist alles, was ich weiß.','That is all I know.'],['Der Mann, dessen Auto hier steht, ist Arzt.','The man whose car …']],
+quiz:[{k:'gap',q:'Das ist der Kollege, ___ ich gestern geholfen habe.',o:['der','den','dem'],a:2,x:'helfen + Dativ'},{k:'gap',q:'Die Wohnung, ___ wir gesehen haben, war zu teuer.',o:['die','der','den'],a:0,x:'Akkusativ feminin'},{k:'gap',q:'Die Kinder, mit ___ ich spiele, sind laut.',o:['die','denen','deren'],a:1,x:'mit + Dativ Plural → denen'},{k:'gap',q:'Das ist alles, ___ ich weiß.',o:['das','was','welches'],a:1,x:'Nach alles → was'},{k:'gap',q:'Der Mann, ___ Auto vor der Tür steht, ist Arzt.',o:['dessen','deren','dem'],a:0,x:'Genitiv maskulin'},{k:'gap',q:'Berlin ist die Stadt, ___ ich seit 2023 wohne.',o:['wo','in die','was'],a:0,x:'Ort → wo (oder: in der)'}]},
+{id:'vprep',t:'Verben mit Präpositionen',lv:'B2',sum:'warten auf, denken an, sich freuen über',body:[
+'Viele Verben haben eine feste Präposition – lerne sie immer zusammen: warten <b>auf</b> + A, denken <b>an</b> + A, sich interessieren <b>für</b> + A, teilnehmen <b>an</b> + D, Angst haben <b>vor</b> + D, sich bewerben <b>um</b> + A / <b>bei</b> + D.',
+'<b>sich freuen auf</b> (Zukunft) ≠ <b>sich freuen über</b> (jetzt oder vorbei).',
+'Fragen: Sache → <b>wo(r)+Präposition</b>: Worauf wartest du? Person → Präposition + wen/wem: Auf wen wartest du?',
+'Verweis: <b>da(r)+Präposition</b>: Ich warte darauf, dass er anruft.'],
+ex:[['Ich freue mich auf das Wochenende.','I am looking forward to the weekend.'],['Worüber sprecht ihr?','What are you talking about?'],['Ich habe mich um die Stelle beworben.','I applied for the position.']],
+quiz:[{k:'gap',q:'Ich freue mich schon ___ den Urlaub.',o:['auf','über','für'],a:0,x:'Zukunft → sich freuen auf'},{k:'gap',q:'Sie hat sich ___ die Stelle als Analystin beworben.',o:['für','um','auf'],a:1,x:'sich bewerben um'},{k:'gap',q:'Wir nehmen ___ dem Kurs teil.',o:['an','bei','mit'],a:0,x:'teilnehmen an + Dativ'},{k:'gap',q:'___ denkst du gerade?',o:['Woran','Worüber','An was'],a:0,x:'denken an → woran'},{k:'gap',q:'Er hat Angst ___ der Prüfung.',o:['vor','von','über'],a:0,x:'Angst haben vor + Dativ'},{k:'match',q:'Verb und Präposition',p:[['warten','auf'],['sich interessieren','für'],['sich beschweren','über'],['abhängen','von'],['bestehen','aus']]}]}
+];
+
+/* ---------- Data: exercises ---------- */
+const EX={
+luecke:{t:'Lückentext',d:'Konnektoren, Präpositionen, Kasus',items:[{k:'gap',q:'Trotz ___ Regens sind wir spazieren gegangen.',o:['des','dem','den'],a:0,x:'trotz + Genitiv'},{k:'gap',q:'Ich interessiere mich sehr ___ Fotografie.',o:['für','an','über'],a:0,x:'sich interessieren für'},{k:'gap',q:'Kannst du mir sagen, ___ der Zug abfährt?',o:['wann','wenn','als'],a:0,x:'Frage nach der Zeit → wann'},{k:'gap',q:'___ ich jung war, habe ich viel Fußball gespielt.',o:['Wenn','Als','Wann'],a:1,x:'Einmalig in der Vergangenheit → als'},{k:'gap',q:'Ich habe keine Zeit, ___ ich viel arbeiten muss.',o:['weil','deshalb','denn'],a:0,x:'Verb am Ende → weil'},{k:'gap',q:'Er spricht so schnell, ___ ich ihn nicht verstehe.',o:['dass','damit','ob'],a:0,x:'so …, dass'},{k:'gap',q:'Wir haben uns ___ drei Jahren kennengelernt.',o:['vor','seit','für'],a:0,x:'Zeitpunkt in der Vergangenheit → vor'},{k:'gap',q:'Je mehr du übst, ___ besser sprichst du.',o:['desto','als','so'],a:0,x:'je …, desto'}]},
+match:{t:'Zuordnen',d:'Gegenteile, Redewendungen, Verben',items:[{k:'match',q:'Gegenteile',p:[['teuer','billig'],['laut','leise'],['früh','spät'],['schwer','leicht'],['voll','leer']]},{k:'match',q:'Redewendungen',p:[['die Daumen drücken','Glück wünschen'],['die Nase voll haben','genug haben'],['Schwein haben','Glück haben'],['auf dem Holzweg sein','sich irren'],['ins Fettnäpfchen treten','etwas Peinliches tun']]},{k:'match',q:'Verb und Präposition',p:[['sich erinnern','an'],['Angst haben','vor'],['sich kümmern','um'],['träumen','von'],['sich ärgern','über']]}]},
+rf:{t:'Richtig oder falsch?',d:'Ist der Satz korrekt?',items:[{k:'tf',q:'„Ich habe gestern meinen Freund geholfen.“',a:false,x:'helfen + Dativ: meinem Freund'},{k:'tf',q:'„Wir sind am Wochenende nach Hamburg gefahren.“',a:true,x:'fahren → Perfekt mit sein'},{k:'tf',q:'„Das Mädchen, die dort steht, ist meine Schwester.“',a:false,x:'das Mädchen → das'},{k:'tf',q:'„Ich weiß nicht, ob er kommt.“',a:true,x:'ob + Verb am Ende'},{k:'tf',q:'„Seit drei Jahren ich lerne Deutsch.“',a:false,x:'Verb auf Position 2: Seit drei Jahren lerne ich …'},{k:'tf',q:'„Er hat sich über das Geschenk sehr gefreut.“',a:true,x:'sich freuen über'},{k:'tf',q:'„Ich warte auf dem Bus.“',a:false,x:'warten auf + Akkusativ: auf den Bus'},{k:'tf',q:'„Wenn ich Zeit hätte, würde ich mehr lesen.“',a:true,x:'Konjunktiv II'}]},
+satz:{t:'Satzbau',d:'Bring die Wörter in Ordnung',items:['Morgen fahre ich mit dem Zug nach München.','Ich weiß, dass du recht hast.','Kannst du mir bitte das Salz geben?','Obwohl es regnet, gehen wir joggen.','Die Wohnung wurde letztes Jahr renoviert.','Ich habe keine Lust, heute zu kochen.'].map(w=>({k:'order',w}))}
+};
+const GAMES={
+artikel:{t:'Artikel-Jagd',d:'der, die oder das?',make:()=>shuffle(VOC).slice(0,12).map(v=>({k:'mc',pic:v.e,q:v.w,o:['der','die','das'],a:['der','die','das'].indexOf(v.a),x:`${v.a} ${v.w}${v.p?' · Plural: die '+v.p:''} – ${v.en}`,say:v.a+' '+v.w}))},
+bild:{t:'Bild-Rätsel',d:'Welches Wort passt zum Bild?',make:()=>shuffle(VOC).slice(0,10).map(v=>{const o=shuffle([v,...shuffle(VOC.filter(z=>z!==v)).slice(0,3)]);return{k:'mc',pic:v.e,q:'Wie heißt das auf Deutsch?',o:o.map(z=>z.a+' '+z.w),a:o.indexOf(v),x:v.en,say:v.a+' '+v.w}})},
+salat:{t:'Buchstabensalat',d:'Bau das Wort aus Buchstaben',make:()=>shuffle(VOC.filter(v=>v.w.length<=9)).slice(0,8).map(v=>({k:'spell',pic:v.e,q:`Buchstabensalat · ${v.a} …`,w:v.w,x:`${v.a} ${v.w} – ${v.en}`,say:v.a+' '+v.w}))},
+plural:{t:'Plural-Profi',d:'Wie heißt die Mehrzahl?',make:()=>shuffle(VOC.filter(v=>v.p)).slice(0,10).map(v=>{const c=shuffle([...new Set([v.w+'e',v.w+'en',v.w+'s',v.w+'er',v.w+'n',v.w])].filter(z=>z!==v.p)).slice(0,2);const o=shuffle([v.p,...c]);return{k:'mc',pic:v.e,q:`${v.a} ${v.w} → die …?`,o:o.map(z=>'die '+z),a:o.indexOf(v.p),x:v.en,say:'die '+v.p}})}
+};
+const SCEN=[
+{id:'frei',t:'Freies Gespräch',d:'Smalltalk über deinen Tag',role:'lockerer Smalltalk unter Freunden über den Alltag, Hobbys und Pläne',open:'Hallo! Schön, dass du da bist. Wie war dein Tag bisher?'},
+{id:'baecker',t:'Beim Bäcker',d:'Brötchen bestellen, bezahlen',role:'Du bist Verkäuferin in einer Berliner Bäckerei, der Lernende ist Kunde',open:'Guten Morgen! Was darf es heute sein?'},
+{id:'arzt',t:'Termin beim Arzt',d:'Telefonisch einen Termin machen',role:'Du bist Arzthelferin in einer Hausarztpraxis am Telefon, der Lernende möchte einen Termin',open:'Praxis Dr. Weber, guten Tag. Was kann ich für Sie tun?'},
+{id:'amt',t:'Auf dem Bürgeramt',d:'Wohnsitz anmelden',role:'Du bist Sachbearbeiterin im Bürgeramt, der Lernende möchte seine neue Wohnung anmelden',open:'Guten Tag, nehmen Sie bitte Platz. Worum geht es bei Ihnen?'},
+{id:'job',t:'Vorstellungsgespräch',d:'Bewerbung als Analyst',role:'Du bist Personalerin in einem Berliner Unternehmen und führst ein Vorstellungsgespräch für eine Stelle als Data Analyst',open:'Herzlich willkommen! Erzählen Sie doch zuerst ein bisschen über sich.'},
+{id:'wohnung',t:'Wohnungsbesichtigung',d:'Fragen an den Vermieter',role:'Du bist Vermieterin und zeigst eine Zwei-Zimmer-Wohnung in Berlin, der Lernende ist Interessent',open:'Hallo, kommen Sie rein! Das ist also die Wohnung. Was möchten Sie wissen?'},
+{id:'rest',t:'Im Restaurant',d:'Bestellen und reklamieren',role:'Du bist Kellner in einem Restaurant',open:'Guten Abend! Haben Sie schon gewählt, oder möchten Sie erst etwas trinken?'},
+{id:'disk',t:'Diskussion',d:'Meinung äußern und begründen (B2/C1)',role:'Du diskutierst mit dem Lernenden über ein aktuelles Thema (z. B. Homeoffice, Mieten in Berlin, KI im Alltag) und vertrittst manchmal eine Gegenposition',open:'Lass uns diskutieren: Sollten alle Firmen dauerhaft Homeoffice erlauben? Was meinst du?'}
+];
+const THEMES=['ein Missverständnis auf dem Bürgeramt','der erste Tag im neuen Job','ein Wochenendausflug an die Ostsee','ein Abend auf dem Weihnachtsmarkt','ein verlorener Schlüssel','Kochen mit Freunden aus verschiedenen Ländern','ein Vorstellungsgespräch','Umzug in eine neue WG','eine Zugfahrt mit Verspätung','ein Abend im Späti','das erste Training im Sportverein','ein Arzttermin','Flohmarkt am Sonntag','ein Geburtstag im Büro','Wohnungssuche in Berlin','ein Gespräch mit der Vermieterin','ein unerwarteter Besuch','eine Fahrradtour durch Brandenburg','ein Tag ohne Handy','der Deutschkurs an der Volkshochschule','Silvester mit Nachbarn','ein Paket, das nie ankam'];
+const FALL=[
+{title:'Der verpasste Bus',p:['Es ist Montagmorgen in Berlin. Mira steht an der Haltestelle und sieht, wie ihr Bus gerade abfährt. Sie seufzt. Heute hat sie um neun Uhr ein wichtiges Meeting, und es ist schon zwanzig nach acht.','Sie öffnet die App der BVG auf ihrem Handy. Der nächste Bus kommt erst in fünfzehn Minuten. Zu spät! Mira überlegt kurz und entscheidet sich dann für die U-Bahn. Die Station ist nur fünf Minuten zu Fuß entfernt.','In der U-Bahn ist es voll. Ein älterer Herr bietet ihr seinen Platz an, aber Mira lehnt freundlich ab. Sie steht lieber und liest noch einmal ihre Notizen für das Meeting durch.','Um fünf vor neun kommt sie ins Büro. Ihre Kollegin Jana lächelt: „Das Meeting wurde auf zehn Uhr verschoben. Hast du die E-Mail nicht gelesen?“ Mira lacht. Jetzt hat sie sogar Zeit für einen Kaffee.'],gl:[['verpassen','to miss'],['die Haltestelle','stop'],['seufzen','to sigh'],['sich entscheiden für','to decide on'],['anbieten','to offer'],['ablehnen','to decline'],['verschieben','to postpone']],qs:[{k:'mc',q:'Warum hat Mira es eilig?',o:['Sie hat um neun ein Meeting.','Sie muss zum Arzt.','Ihre U-Bahn fährt nicht.'],a:0,x:'Das Meeting beginnt um neun.'},{k:'mc',q:'Wie kommt Mira ins Büro?',o:['Mit dem Bus','Mit der U-Bahn','Mit dem Fahrrad'],a:1,x:'Sie entscheidet sich für die U-Bahn.'},{k:'tf',q:'Mira setzt sich auf den Platz des älteren Herrn.',a:false,x:'Sie lehnt freundlich ab.'},{k:'tf',q:'Das Meeting beginnt später als geplant.',a:true,x:'Es wurde auf zehn Uhr verschoben.'},{k:'gap',q:'Die Station ist nur fünf Minuten zu Fuß ___.',o:['entfernt','weit','nah'],a:0,x:'zu Fuß entfernt'},{k:'order',w:'Jetzt hat sie sogar Zeit für einen Kaffee.'},{k:'match',q:'Wörter aus dem Text',p:[['verpassen','to miss'],['ablehnen','to decline'],['verschieben','to postpone'],['seufzen','to sigh']]}]},
+{title:'Die neue Nachbarin',p:['Seit einer Woche wohnt im dritten Stock eine neue Nachbarin. Jeden Abend hört Tobias, wie sie Klavier spielt – leise, aber wunderschön. Er kennt ihren Namen nicht, denn auf dem Briefkasten steht noch der Name des alten Mieters.','Am Samstag trifft er sie im Treppenhaus. Sie trägt zwei schwere Einkaufstüten, und Tobias hilft ihr, sie nach oben zu tragen. „Ich heiße Elif“, sagt sie, „und du bist bestimmt der Nachbar, der jeden Morgen so früh joggen geht.“ Tobias wird ein bisschen rot.','Sie kommen ins Gespräch. Elif ist Musiklehrerin und ist aus Köln nach Berlin gezogen, weil sie hier eine Stelle an einer Musikschule bekommen hat. Sie vermisst den Rhein, aber die Stadt gefällt ihr.','Bevor Tobias geht, fragt Elif: „Stört dich mein Klavier eigentlich?“ – „Im Gegenteil“, antwortet er. „Ohne deine Musik könnte ich gar nicht mehr einschlafen.“'],gl:[['der Mieter','tenant'],['das Treppenhaus','stairwell'],['die Einkaufstüte','shopping bag'],['rot werden','to blush'],['ins Gespräch kommen','to start talking'],['vermissen','to miss (someone/something)'],['im Gegenteil','on the contrary']],qs:[{k:'mc',q:'Warum kennt Tobias den Namen der Nachbarin nicht?',o:['Auf dem Briefkasten steht noch der alte Name.','Sie ist sehr schüchtern.','Sie wohnt erst seit gestern dort.'],a:0,x:'Der Name des alten Mieters steht noch dort.'},{k:'mc',q:'Warum ist Elif nach Berlin gezogen?',o:['Wegen einer neuen Stelle','Wegen ihrer Familie','Wegen des Studiums'],a:0,x:'Sie hat eine Stelle an einer Musikschule bekommen.'},{k:'tf',q:'Tobias findet das Klavierspiel störend.',a:false,x:'Im Gegenteil – er mag es.'},{k:'tf',q:'Elif kommt aus Köln.',a:true,x:'Sie ist aus Köln nach Berlin gezogen.'},{k:'gap',q:'Tobias hilft ihr, die Tüten nach oben zu ___.',o:['tragen','bringen','holen'],a:0,x:'… nach oben zu tragen.'},{k:'order',w:'Sie vermisst den Rhein, aber die Stadt gefällt ihr.'},{k:'match',q:'Wörter aus dem Text',p:[['das Treppenhaus','stairwell'],['vermissen','to miss'],['rot werden','to blush'],['im Gegenteil','on the contrary']]}]}
+];
+
+/* ---------- Quiz runner ---------- */
+function valid(it){
+  if(!it||typeof it!=='object')return false;
+  const s=v=>typeof v==='string'&&v.trim().length>0;
+  if(it.k==='mc'||it.k==='gap')return s(it.q)&&Array.isArray(it.o)&&it.o.length>=2&&it.o.every(s)&&Number.isInteger(it.a)&&it.a>=0&&it.a<it.o.length&&(it.k!=='gap'||/_{2,}/.test(it.q));
+  if(it.k==='tf')return s(it.q)&&typeof it.a==='boolean';
+  if(it.k==='order')return s(it.w)&&it.w.trim().split(/\s+/).length>=3&&it.w.trim().split(/\s+/).length<=14;
+  if(it.k==='match')return Array.isArray(it.p)&&it.p.length>=3&&it.p.every(x=>Array.isArray(x)&&s(x[0])&&s(x[1]))&&new Set(it.p.map(x=>x[1])).size===it.p.length;
+  return false;
+}
+const norm=s=>s.toLowerCase().replace(/[.,!?;:„“"»«]/g,'').replace(/\s+/g,' ').trim();
+function runner(box,items,o){
+  let i=0,score=0;active=true;
+  const total=items.length;
+  const head=()=>`<div class="rh"><button class="back" data-act="back">← Zurück</button><span>${esc(o.title)}</span><span class="mute">${Math.min(i+1,total)}/${total}</span></div><div class="bar"><i style="width:${i/total*100}%"></i></div>`;
+  let it,toks,perm,built,sel,rs,matched,miss,done;
+  function draw(){
+    it=items[i];done=false;
+    let h=head()+'<div class="card">';
+    if(it.pic)h+=`<div class="pic" aria-hidden="true">${esc(it.pic)}</div>`;
+    if(it.k==='mc'||it.k==='gap'||it.k==='tf'){
+      const opts=it.k==='tf'?['Richtig','Falsch']:it.o;
+      if(it.k==='tf')h+='<p class="lab">Richtig oder falsch?</p>';
+      const q=it.k==='gap'?esc(it.q).replace(/_{2,}/,'<span class="blank" id="blank">?</span>'):esc(it.q);
+      h+=`<p class="q">${q}</p><div class="opts">${opts.map((x,j)=>`<button class="opt" data-j="${j}">${esc(x)}</button>`).join('')}</div>`;
+    }else if(it.k==='order'||it.k==='spell'){
+      h+=`<p class="lab">${esc(it.q||'Bilde den Satz')}</p><div class="ans" id="ans"></div><div class="pool" id="pool"></div><button class="btn" data-act="check">Prüfen</button><button class="btn ghost" data-act="clear" style="margin-left:8px">Löschen</button>`;
+    }else if(it.k==='match'){
+      h+=`<p class="lab">${esc(it.q||'Ordne zu')} – tippe links, dann rechts</p><div class="match"><div id="ml"></div><div id="mr"></div></div>`;
+    }
+    h+='<div id="fb"></div></div>';
+    box.innerHTML=h;
+    if(it.k==='order'||it.k==='spell'){
+      toks=it.k==='spell'?[...it.w.toLowerCase()]:it.w.trim().split(/\s+/);
+      const idx=toks.map((_,j)=>j);perm=shuffle(idx);
+      for(let n=0;n<5&&toks.length>1&&perm.every((p,j)=>toks[p]===toks[j]);n++)perm=shuffle(idx);
+      built=[];chips();
+    }
+    if(it.k==='match'){
+      rs=shuffle(it.p.map(x=>x[1]));sel=null;matched=0;miss=0;
+      box.querySelector('#ml').innerHTML=it.p.map((x,j)=>`<button class="opt sm" data-l="${j}">${esc(x[0])}</button>`).join('');
+      box.querySelector('#mr').innerHTML=rs.map((x,j)=>`<button class="opt sm" data-r="${j}">${esc(x)}</button>`).join('');
+    }
+    box.scrollIntoView({block:'start'});
+  }
+  function chips(){
+    box.querySelector('#ans').innerHTML=built.map((t,b)=>`<button class="chip" data-b="${b}">${esc(toks[t])}</button>`).join('')||`<span class="ph">Tippe ${it.k==='spell'?'die Buchstaben':'die Wörter'} in der richtigen Reihenfolge an</span>`;
+    box.querySelector('#pool').innerHTML=perm.map(t=>built.includes(t)?`<button class="chip ghost" disabled tabindex="-1">${esc(toks[t])}</button>`:`<button class="chip" data-p="${t}">${esc(toks[t])}</button>`).join('');
+  }
+  function feedback(ok,detail,say){
+    done=true;if(ok)score++;if(o.onAnswer)o.onAnswer(it,ok);
+    box.querySelector('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Richtig!':'Nicht ganz.'}</b> ${detail}</div><div class="row">${say?`<button class="btn ghost" data-say="${esc(say)}">${SPK} Anhören</button>`:''}<button class="btn" data-act="next">${i+1<total?'Weiter':'Ergebnis'}</button></div>`;
+    box.querySelector('[data-act=next]').focus({preventScroll:true});
+  }
+  function finish(){
+    const xp=score*2+5;addXP(xp);if(o.onDone)o.onDone(score,total);
+    const pct=score/total,msg=pct>=.9?'Ausgezeichnet!':pct>=.6?'Gut gemacht!':'Weiter üben – das wird!';
+    box.innerHTML=`<div class="card end"><div class="big">${score}/${total}</div><h2>${msg}</h2><p class="mute">+${xp} XP</p><div class="row" style="justify-content:center"><button class="btn y" data-act="again">Nochmal</button><button class="btn ghost" data-act="back">Fertig</button></div></div>`;
+    active=false;box.scrollIntoView({block:'start'});
+  }
+  box.onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.dataset.say)return;
+    const act=b.dataset.act;
+    if(act==='back'){active=false;stopSpeak();o.back();return}
+    if(act==='next'){i++;i>=total?finish():draw();return}
+    if(act==='again'){items=o.again?o.again():items;i=0;score=0;active=true;draw();return}
+    if(done&&!act)return;
+    if(b.dataset.j!==undefined){
+      const j=+b.dataset.j,a=it.k==='tf'?(it.a?0:1):it.a,opts=it.k==='tf'?['Richtig','Falsch']:it.o;
+      box.querySelectorAll('.opt').forEach((x,n)=>{x.disabled=true;if(n===a)x.classList.add('ok');else if(n===j)x.classList.add('bad')});
+      let say=it.say||null;
+      if(it.k==='gap'){const bl=box.querySelector('#blank');bl.textContent=opts[a];say=it.q.replace(/_{2,}/,opts[a]).replace(/\s*\([^)]*\)\s*$/,'')}
+      const ok=j===a;
+      feedback(ok,ok?esc(it.x||''):`Richtig ist: <b>${esc(opts[a])}</b>. ${esc(it.x||'')}`,say);
+      if(ok&&it.say)speak(it.say);
+      return;
+    }
+    if(b.dataset.p!==undefined){built.push(+b.dataset.p);chips();return}
+    if(b.dataset.b!==undefined){built.splice(+b.dataset.b,1);chips();return}
+    if(act==='clear'){built=[];chips();return}
+    if(act==='check'){
+      if(built.length<toks.length){box.querySelector('#fb').innerHTML='<div class="fb bad">Benutze alle Teile.</div>';return}
+      const jn=it.k==='spell'?'':' ',got=built.map(t=>toks[t]).join(jn),want=toks.join(jn);
+      box.querySelectorAll('[data-p],[data-b],[data-act=check],[data-act=clear]').forEach(x=>x.disabled=true);
+      const ok=norm(got)===norm(want),sol=it.k==='spell'?(it.x||it.w):it.w;
+      feedback(ok,ok?esc(it.k==='spell'?it.x||'':''):`Lösung: <b>${esc(sol)}</b>`,it.say||it.w);
+      return;
+    }
+    if(b.dataset.l!==undefined){box.querySelectorAll('[data-l]').forEach(x=>x.classList.remove('sel'));sel=+b.dataset.l;b.classList.add('sel');return}
+    if(b.dataset.r!==undefined){
+      if(sel===null)return;
+      const r=+b.dataset.r,lb=box.querySelector(`[data-l="${sel}"]`);
+      if(it.p[sel][1]===rs[r]){lb.classList.remove('sel');[lb,b].forEach(x=>{x.classList.add('ok');x.disabled=true});sel=null;matched++;
+        if(matched===it.p.length)feedback(miss<=1,miss?`Fehler: ${miss}`:'Alles ohne Fehler.',null);}
+      else{miss++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500)}
+    }
+  };
+  draw();
+}
+
+/* ---------- Views ---------- */
+const V=$('#view');
+let lesson=null,chat=null,pending=false,genStory=false,storyErr='',viewDate=null,pendingGo=null,recBusy=false;
+if(st.cur){const sc=SCEN.find(x=>x.id===st.cur.scId);if(sc)chat={...st.cur,sc}}
+const ERR=e=>{const c=e&&e.code;return c==='no_key'?'Bitte zuerst deinen kostenlosen Groq-Schlüssel speichern (Einstellungen).':c==='bad_key'?'Der Groq-Schlüssel funktioniert nicht. Bitte in den Einstellungen prüfen.':c==='rate_limited'?'Das kostenlose Limit ist kurz erreicht. Warte eine Minute und versuch es nochmal.':c==='offline'?'Keine Internetverbindung.':'Etwas ist schiefgelaufen. Bitte nochmal versuchen.'};
+const plain=s=>{s=String(s).trim().replace(/[.!?]+$/,'');return s.charAt(0).toUpperCase()+s.slice(1)};
+function logResult(kind,topic){return(s,t)=>{st.results.push({ts:Date.now(),kind,topic,score:s,total:t});if(st.results.length>500)st.results.shift();save()}}
+function route(){
+  const v=(location.hash||'#heute').slice(1);
+  const name=['heute','lesen','sprechen','lernen','ueben','einstellungen'].includes(v)?v:'heute';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
+  active=false;V.onclick=null;
+  ({heute,lesen,sprechen,lernen,ueben,einstellungen})[name]();
+}
+window.addEventListener('hashchange',()=>{stopSpeak();if(rec){cancelRec();recBusy=false}lesson=null;route();scrollTo(0,0)});
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===(location.hash||'#heute')){e.preventDefault();stopSpeak();if(rec){cancelRec();recBusy=false}lesson=null;route();scrollTo(0,0)}});
+
+const setupHTML=()=>`<div class="card warn"><h3>Einrichtung: kostenloser KI-Schlüssel</h3><p class="mute">Lena, die Tagesgeschichten und KI-Übungen laufen mit offenen KI-Modellen über Groq – kostenlos, ohne Kreditkarte.</p><ol class="steps"><li>Öffne <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> und melde dich an (z. B. mit Google).</li><li>Tippe auf <b>Create API Key</b> und kopiere den Schlüssel.</li><li>Füge ihn hier ein. Er wird nur auf diesem Handy gespeichert.</li></ol><div class="keyrow"><input type="password" id="keyin" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="keysave">Speichern</button></div><p class="note" id="keymsg"></p></div>`;
+function bindKey(after){
+  const b=$('#keysave');if(!b)return;
+  b.onclick=async()=>{
+    const v=$('#keyin').value.trim(),m=$('#keymsg');
+    if(!v){m.textContent='Bitte den Schlüssel einfügen.';return}
+    st.key=v;save();b.disabled=true;m.innerHTML='<span class="spin"></span> Schlüssel wird getestet …';
+    try{await groqChat([{role:'user',content:'Antworte nur mit diesem JSON: {"ok":true}'}],{max:400,temp:0});m.textContent='Funktioniert! Lena ist bereit.';maybeStory();setTimeout(after||route,800)}
+    catch(e){if(e.code==='bad_key'){st.key='';save()}m.textContent=ERR(e);b.disabled=false}
+  };
+}
+
+/* ---------- Heute ---------- */
+function heute(){
+  const h=new Date().getHours(),greet=h<11?'Guten Morgen!':h<18?'Guten Tag!':'Guten Abend!';
+  const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);return d});
+  const wd=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  const w=VOC[dayNo()%VOC.length],s=st.stories[today()],sn=streak();
+  const meMsgs=st.convs.slice(-10).flatMap(c=>c.msgs.filter(m=>m.who==='me'));
+  const acc=meMsgs.length?Math.round(meMsgs.filter(m=>!m.fix).length/meMsgs.length*100):null;
+  const cats=catCounts(30).slice(0,4),mx=cats[0]?cats[0][1]:1,p=st.profile;
+  const openM=st.mistakes.filter(m=>(m.ok||0)<2).length,due=dueWords(99).length;
+  V.innerHTML=`<section class="hero"><h1>${greet}</h1><p>${sn?`Du lernst seit <b>${sn} ${sn===1?'Tag':'Tagen'}</b> am Stück. Weiter so!`:'Heute ist ein guter Tag zum Lernen.'}</p>
+  <div class="week">${days.map((d,k)=>`<div class="st${st.days.includes(fmt(d))?' on':''}${k===6?' now':''}"><b></b><span>${wd[d.getDay()]}</span></div>`).join('')}</div></section>
+  ${st.key?'':setupHTML()}
+  <div class="card"><p class="lab">Dein Lernprofil${p.level?' · geschätzt '+esc(p.level):''}</p>
+  ${p.summary?`<p>${esc(p.summary)}</p>`:'<p class="mute">Nach deinem ersten Gespräch mit Lena steht hier, was du schon gut kannst und woran du arbeiten solltest.</p>'}
+  <div class="stats"><div><b>${st.convs.length}</b><span>Gespräche</span></div><div><b>${st.mistakes.length}</b><span>Korrekturen</span></div><div><b>${st.words.length}</b><span>Wörter</span></div><div><b>${acc===null?'–':acc+'%'}</b><span>fehlerfrei</span></div></div>
+  ${cats.length?`<p class="lab" style="margin-top:16px">Häufigste Fehler (30 Tage)</p>${cats.map(([c,n])=>`<div class="cbar"><span>${esc(c)}</span><i><b style="width:${n/mx*100}%"></b></i><em>${n}</em></div>`).join('')}`:''}
+  ${p.focus.length?`<p class="lab" style="margin-top:16px">Dein Fokus</p><div class="chips">${p.focus.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}</div>
+  <div class="card"><p class="lab">Geschichte des Tages</p><h2>${esc(s?s.title:genStory?'Wird geschrieben …':FALL[dayNo()%FALL.length].title)}</h2><p class="mute">${s?esc((s.p[0]||'').slice(0,120))+' …':genStory?'<span class="spin"></span> Lena schreibt deine Geschichte.':'Lies die Geschichte und mach danach die Übungen.'}</p><a class="btn y" href="#lesen">Jetzt lesen</a></div>
+  <div class="grid">
+    <a class="tile" href="#sprechen"><b>Mit Lena sprechen</b><span>${chat?'Gespräch fortsetzen':'Sprich frei oder in einer Situation'}</span></a>
+    <button class="tile" data-go="fd:fehler"><b>Meine Fehler</b><span>${openM} zum Wiederholen</span></button>
+    <button class="tile" data-go="fd:woerter"><b>Meine Wörter</b><span>${due} fällig von ${st.words.length}</span></button>
+    <button class="tile" data-go="fd:schwach"><b>Für meine Schwächen</b><span>Übungen nur für dich</span></button>
+  </div>
+  <div class="card" style="margin-top:14px"><p class="lab">Wort des Tages</p><div class="wotd"><span class="e" aria-hidden="true">${w.e}</span><div style="flex:1"><h3 style="margin:0">${esc(w.a+' '+w.w)}</h3><span class="mute">${w.p?'die '+esc(w.p)+' · ':''}${esc(w.en)}</span></div><button class="spk" data-say="${esc(w.a+' '+w.w)}" aria-label="Anhören">${SPK}</button></div></div>`;
+  bindKey();
+  V.onclick=e=>{const g=e.target.closest('[data-go]');if(!g)return;pendingGo=g.dataset.go;location.hash='#ueben'};
+}
+
+/* ---------- Daily story ---------- */
+async function maybeStory(force){
+  if(!st.key||genStory)return;
+  if(st.stories[today()]&&!force)return;
+  genStory=true;storyErr='';refreshStory();
+  const theme=THEMES[(dayNo()+(force?1+Math.floor(Math.random()*(THEMES.length-1)):0))%THEMES.length];
+  const words=dueWords(6).map(w=>w.de),p=st.profile;
+  const sys=`Du schreibst kurze Geschichten für Deutschlernende. Antworte NUR mit gültigem JSON, ohne Markdown.`;
+  const prompt=`Schreibe eine neue, originelle Kurzgeschichte auf Deutsch für einen Lernenden auf Niveau ${st.level} (GER). Thema: ${theme}. Schauplatz: Alltag in Deutschland, gern Berlin. 220–300 Wörter in 3–5 Absätzen, lebendige Sprache, etwas Dialog, ein kleines überraschendes Ende.
+${p.focus.length?`Nutze bewusst viele Beispiele für diesen Lernfokus: ${p.focus.join('; ')}.`:''}
+${catCounts(30).length?`Der Lernende macht oft Fehler bei: ${catCounts(30).slice(0,3).map(c=>c[0]).join(', ')} – baue passende Strukturen ein und frage danach.`:''}
+${words.length?`Baue diese Wörter natürlich ein, wenn möglich: ${words.join(', ')}.`:''}
+Form:
+{"title":"…","paragraphs":["…","…"],"glossary":[{"de":"Ausdruck aus dem Text (Nomen mit Artikel)","en":"English"}],
+"questions":[
+{"k":"mc","q":"Frage zum Inhalt","o":["…","…","…"],"a":0,"x":"kurze Begründung"},
+{"k":"mc","q":"…","o":["…","…","…"],"a":2,"x":"…"},
+{"k":"tf","q":"Aussage über den Text","a":true,"x":"…"},
+{"k":"tf","q":"…","a":false,"x":"…"},
+{"k":"gap","q":"Satz aus dem Text mit ___ als Lücke","o":["…","…","…"],"a":1,"x":"…"},
+{"k":"gap","q":"…","o":["…","…","…"],"a":0,"x":"…"},
+{"k":"order","w":"kurzer vollständiger Satz aus dem Text, höchstens 10 Wörter"},
+{"k":"match","q":"Wörter aus dem Text","p":[["deutsch","English"],["…","…"],["…","…"],["…","…"]]}]}
+Regeln: glossary 6–8 Einträge. Genau eine richtige Antwort pro Frage, "a" ist der Index in "o", verteile die richtige Position. Lücken eindeutig.`;
+  try{
+    const r=await groqChat([{role:'system',content:sys},{role:'user',content:prompt}],{max:4000,temp:.8});
+    const story={title:String(r.title||'Geschichte des Tages'),p:(r.paragraphs||[]).filter(x=>typeof x==='string'&&x.trim()),gl:(r.glossary||[]).filter(g=>g&&g.de&&g.en).map(g=>[String(g.de),String(g.en)]),qs:(r.questions||[]).filter(valid),theme,lv:st.level};
+    if(story.p.length<2)throw{code:'parse'};
+    st.stories[today()]=story;story.gl.forEach(g=>addWord(g[0],g[1],'Geschichte'));
+    const keys=Object.keys(st.stories).sort().slice(-21);st.stories=Object.fromEntries(keys.map(k=>[k,st.stories[k]]));save();
+  }catch(e){storyErr='Die Geschichte konnte nicht erstellt werden. '+ERR(e)}
+  genStory=false;refreshStory();
+}
+function refreshStory(){if(active)return;const v=(location.hash||'#heute').slice(1);if(v==='lesen'||v==='heute'||v==='')route()}
+function lesen(){
+  const t=today(),key=viewDate&&st.stories[viewDate]?viewDate:t;
+  const s=st.stories[key]||(genStory?null:FALL[dayNo()%FALL.length]);
+  const isFall=!st.stories[key],past=Object.keys(st.stories).filter(k=>k!==key).sort().reverse();
+  if(!s){V.innerHTML=`<h1>Geschichte des Tages</h1><div class="card"><p><span class="spin"></span> Lena schreibt gerade eine Geschichte für dich (Niveau ${esc(st.level)}) …</p></div>`;return}
+  V.innerHTML=`<p class="lab">${key===t?'Heute':esc(key)}${s.lv?' · Niveau '+esc(s.lv):''}${isFall?' · Beispielgeschichte':''}</p><h1>${esc(s.title)}</h1>
+  <div class="row" style="margin:0 0 16px"><button class="btn y" id="read">${SPK} Vorlesen</button><button class="btn ghost" id="stopr">Stopp</button></div>
+  <article class="card story">${s.p.map(x=>`<p>${esc(x)}</p>`).join('')}</article>
+  ${s.gl.length?`<div class="card"><p class="lab">Wörter aus der Geschichte${isFall?'':' – sind in „Meine Wörter“ gespeichert'}</p><div class="gl">${s.gl.map(g=>`<b>${esc(g[0])}</b><span class="mute">${esc(g[1])}</span>`).join('')}</div></div>`:''}
+  <div id="qbox"><div class="card"><h3>Übungen zur Geschichte</h3><p class="mute">${s.qs.length} Aufgaben: Fragen, Richtig/Falsch, Lücken, Satzbau, Zuordnen.</p><button class="btn" id="startq" ${s.qs.length?'':'disabled'}>Übungen starten</button></div></div>
+  ${storyErr&&key===t?`<p class="note">${esc(storyErr)}</p>`:''}
+  ${st.key&&key===t?`<div class="row"><button class="btn ghost" id="regen">${isFall?'Meine Geschichte für heute schreiben':'Neue Geschichte für heute'}</button></div>`:''}
+  ${!st.key&&isFall?'<p class="note">Persönliche Tagesgeschichten schreibt Lena, sobald dein Groq-Schlüssel gespeichert ist.</p>':''}
+  ${past.length?`<div class="card" style="margin-top:16px"><p class="lab">Frühere Geschichten</p>${past.map(k=>`<button class="sc" data-d="${esc(k)}"><b>${esc(st.stories[k].title)}</b><span>${esc(k)}</span></button>`).join('')}${key!==t?'<button class="sc" data-d=""><b>Zurück zu heute</b></button>':''}</div>`:''}`;
+  $('#read').onclick=()=>speakLines([s.title,...s.p]);
+  $('#stopr').onclick=stopSpeak;
+  const sq=$('#startq');if(sq)sq.onclick=()=>runner($('#qbox'),s.qs,{title:'Zur Geschichte',back:route,onDone:logResult('geschichte',s.title)});
+  const rg=$('#regen');if(rg)rg.onclick=()=>{viewDate=null;maybeStory(true)};
+  V.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;viewDate=b.dataset.d||null;stopSpeak();route();scrollTo(0,0)};
+}
+
+/* ---------- Sprechen with Lena ---------- */
+function lenaSystem(sc){return `Du bist „Lena“, eine warme, geduldige Gesprächspartnerin und erfahrene Deutschlehrerin. Du sprichst mit einem Deutschlernenden.
+Rollenspiel: ${sc.role}.
+
+WAS DU ÜBER DEN LERNENDEN WEISST:
+${memoryBrief()}
+
+REGELN FÜR "reply":
+- Nur Deutsch, natürlich gesprochen, 1–3 kurze Sätze, passend zum Niveau. Kein Markdown, keine Listen, keine Emojis.
+- Bleib in der Rolle und stelle meist eine Rückfrage, damit das Gespräch weitergeht.
+- Verwende ab und zu passend ein Wort aus „Wörter, die gerade gelernt werden“ und schaffe Gelegenheiten, die häufigen Fehlertypen richtig zu üben.
+- Beziehe dich auf frühere Gespräche nur, wenn es natürlich passt.
+
+KORREKTUR der LETZTEN Äußerung des Lernenden:
+- Sie kommt aus Spracherkennung: ignoriere Zeichensetzung und Groß-/Kleinschreibung. Stilistische Kleinigkeiten sind keine Fehler.
+- Bei echten Fehlern (Grammatik, Artikel, Endungen, Wortstellung, Wortwahl): "correct": false, "better": korrigierte Version der ganzen Äußerung, "tip": ein kurzer Satz auf einfachem Deutsch, "category": genau eine aus ${CATS.join(', ')}.
+- Sonst "correct": true und die anderen Felder leer.
+- "words": 0–2 nützliche Wörter aus DEINER Antwort, die auf diesem Niveau neu sein könnten: {"de":"Wort (Nomen mit Artikel)","en":"English"}.
+
+Antworte NUR mit JSON: {"reply":"…","correct":true,"better":"","tip":"","category":"","words":[]}`}
+function saveChat(){st.cur=chat?{id:chat.id,scId:chat.sc.id,msgs:chat.msgs,fixes:chat.fixes,turns:chat.turns}:null;save()}
+function sprechen(){
+  if(chat){active=true;return drawChat()}
+  const mem=st.convs.some(c=>c.summary);
+  V.innerHTML=`<h1>Sprechen</h1><p>Tippe aufs Mikrofon und sprich Deutsch. Lena antwortet laut, korrigiert dich sanft und merkt sich, wie du lernst.</p>
+  ${st.key?'':setupHTML()}
+  ${SCEN.map(s=>`<button class="sc" data-s="${s.id}"><b>${esc(s.t)}${s.id==='frei'&&mem?' <span class="lv">erinnert sich</span>':''}</b><span>${esc(s.d)}</span></button>`).join('')}
+  <p class="note">Niveau: ${esc(st.level)} · ändern in den <a href="#einstellungen">Einstellungen</a>.</p>`;
+  bindKey();
+  V.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(!st.key){const k=$('#keyin');if(k){k.scrollIntoView({block:'center'});k.focus()}return}startChat(b.dataset.s)};
+}
+async function startChat(id){
+  const sc=SCEN.find(x=>x.id===id);
+  chat={id:Date.now(),sc,msgs:[],fixes:[],turns:0};active=true;
+  if(id==='frei'&&st.convs.some(c=>c.summary)){
+    pending=true;drawChat();
+    try{const r=await groqChat([{role:'system',content:lenaSystem(sc)},{role:'user',content:'(Das Gespräch beginnt jetzt. Begrüße den Lernenden wie eine Freundin, die sich an frühere Gespräche erinnert, und knüpfe mit einer Frage an etwas Persönliches daraus an. Nur "reply" ist wichtig.)'}],{max:900});chat.msgs.push({who:'ai',text:String(r.reply||sc.open)})}
+    catch(e){chat.msgs.push({who:'ai',text:sc.open})}
+    pending=false;
+  }else chat.msgs.push({who:'ai',text:sc.open});
+  saveChat();drawChat();if(st.auto)speak(chat.msgs[0].text);
+}
+function recSt(h){const e=$('#recst');if(e)e.innerHTML=h}
+function drawChat(){
+  V.innerHTML=`<div class="rh"><button class="back" id="endc">← Beenden</button><b>${esc(chat.sc.t)}</b><span style="width:60px"></span></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="composer"><button class="mic${rec?' on':''}" id="mic" aria-label="Aufnehmen">${MIC}</button><textarea id="msg" rows="1" placeholder="Sprich oder schreib …"></textarea><button class="send" id="send" aria-label="Senden">${SEND}</button></div>
+  <p class="recst" id="recst"></p>
+  <div class="row" style="margin-top:0"><button class="btn ghost sm" id="idea">Idee für eine Antwort</button></div>`;
+  drawLog();
+  const msg=$('#msg'),mic=$('#mic');
+  msg.addEventListener('input',()=>{msg.style.height='auto';msg.style.height=Math.min(msg.scrollHeight,140)+'px'});
+  msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+  $('#send').onclick=()=>send();
+  mic.onclick=async()=>{
+    if(recBusy||pending)return;
+    if(rec){
+      recBusy=true;clearInterval(recTimer);mic.classList.remove('on');
+      const r=await stopRec();
+      if(!r||r.ms<700||r.blob.size<1500){recSt('Zu kurz. Tippe, sprich, und tippe danach nochmal.');recBusy=false;return}
+      recSt('<span class="spin"></span> Wird erkannt …');
+      try{const t=await transcribe(r.blob);
+        if(!t||(HALLU.test(t)&&r.ms<6000))recSt('Ich habe nichts verstanden. Bitte nochmal.');
+        else{recSt('');if(st.autoSend)send(t);else{const m=$('#msg');if(m){m.value=t;m.dispatchEvent(new Event('input'))}}}}
+      catch(e){recSt(esc(ERR(e)))}
+      recBusy=false;return;
+    }
+    try{await startRec();mic.classList.add('on');
+      const tick=()=>{const s=Math.floor((Date.now()-recStart)/1000);recSt(`<b style="color:var(--red)">● Aufnahme ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</b> – tippe nochmal zum Senden`);if(s>=90)mic.click()};
+      tick();recTimer=setInterval(tick,500);
+    }catch(e){recSt(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Das Mikrofon ist blockiert. Erlaube es in den Browser-Einstellungen für diese Seite.':'Aufnahme ist auf diesem Gerät nicht möglich. Du kannst auch schreiben.')}
+  };
+  $('#idea').onclick=async e=>{
+    const b=e.currentTarget;if(pending)return;b.disabled=true;b.innerHTML='<span class="spin"></span>';
+    try{const hist=chat.msgs.filter(x=>x.who!=='sys').slice(-8).map(x=>(x.who==='ai'?'Lena: ':'Lernender: ')+x.text).join('\n');
+      const r=await groqChat([{role:'user',content:`Ein Deutschlernender (Niveau ${st.level}) ist in diesem Rollenspiel: ${chat.sc.role}.\n${hist}\nSchlage EINE natürliche Antwort vor, die er als Nächstes sagen könnte (1–2 Sätze, passend zum Niveau). Antworte NUR mit JSON: {"idea":"…"}`}],{max:600});
+      if(r.idea){const m=$('#msg');m.value=String(r.idea);m.dispatchEvent(new Event('input'))}}catch(err){recSt(esc(ERR(err)))}
+    b.disabled=false;b.textContent='Idee für eine Antwort';
+  };
+  $('#endc').onclick=endChat;
+  $('#log').onclick=async e=>{
+    const b=e.target.closest('[data-tr]');if(!b)return;const m=chat.msgs[+b.dataset.tr];if(!m||m.tr)return;
+    b.disabled=true;b.textContent='…';
+    try{m.tr=await groqChat([{role:'user',content:'Translate this German sentence into natural English. Reply with the translation only.\n\n'+m.text}],{json:false,max:400,temp:.2,model:'llama-3.3-70b-versatile'});saveChat();drawLog()}catch(err){b.disabled=false;b.textContent='Übersetzen'}
+  };
+}
+function drawLog(){
+  const log=$('#log');if(!log)return;
+  log.innerHTML=chat.msgs.map((m,i)=>{
+    if(m.who==='sys')return `<div class="bub sys">${esc(m.text)}</div>`;
+    if(m.who==='ai')return `<div class="bub ai">${esc(m.text)}${m.tr?`<div class="tr-txt">${esc(m.tr)}</div>`:''}${m.words&&m.words.length?`<div class="neu">Neu gemerkt: ${m.words.map(w=>esc(w.de)+' – '+esc(w.en)).join(' · ')}</div>`:''}<div class="btools"><button class="mini" data-say="${esc(m.text)}" data-rate=".72">Langsam</button>${m.tr?'':`<button class="mini" data-tr="${i}">Übersetzen</button>`}<button class="spk" data-say="${esc(m.text)}" aria-label="Anhören">${SPK}</button></div></div>`;
+    return `<div class="bub me">${esc(m.text)}</div>`+(m.fix?`<div class="fix"><b>Besser:</b> ${esc(m.fix.better)}${m.fix.tip?`<br><span class="mute">${esc(m.fix.tip)}</span>`:''}<br><span class="tag">${esc(m.fix.cat||'')}</span></div>`:m.ok?'<div class="okm">✓ korrekt</div>':'');
+  }).join('')+(pending?'<div class="typing"><span class="spin"></span> Lena denkt nach …</div>':'');
+  requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+}
+async function send(txt){
+  if(!chat||pending)return;
+  const m=$('#msg');txt=String(txt??(m?m.value:'')).trim();if(!txt)return;
+  if(m){m.value='';m.style.height=''}
+  chat.msgs.push({who:'me',text:txt});pending=true;drawLog();
+  try{
+    const hist=chat.msgs.filter(x=>x.who!=='sys').slice(-20).map(x=>({role:x.who==='ai'?'assistant':'user',content:x.text}));
+    let r;try{r=await groqChat([{role:'system',content:lenaSystem(chat.sc)},...hist],{max:1400})}catch(e){if(e.code==='parse'&&e.text&&!/[{}]/.test(e.text))r={reply:e.text};else throw e}
+    const me=chat.msgs.filter(x=>x.who==='me').pop();
+    if(r.correct===false&&r.better&&norm(String(r.better))!==norm(txt)){
+      const cat=CATS.includes(r.category)?r.category:'Sonstiges';
+      me.fix={better:String(r.better),tip:String(r.tip||''),cat};chat.fixes.push({said:txt,...me.fix});
+      st.mistakes.push({id:Date.now(),said:txt,better:me.fix.better,tip:me.fix.tip,cat,ts:Date.now(),rev:0,ok:0});if(st.mistakes.length>600)st.mistakes.shift();
+    }else me.ok=true;
+    const nw=(Array.isArray(r.words)?r.words:[]).slice(0,2).filter(w=>w&&addWord(w.de,w.en,'Lena')).map(w=>({de:String(w.de),en:String(w.en)}));
+    const reply=String(r.reply||'').trim()||'Entschuldigung, kannst du das noch einmal sagen?';
+    chat.msgs.push({who:'ai',text:reply,words:nw});chat.turns++;addXP(2);
+    pending=false;saveChat();drawLog();if(st.auto)speak(reply);
+  }catch(e){pending=false;chat.msgs.push({who:'sys',text:ERR(e)});drawLog()}
+}
+async function endChat(){
+  stopSpeak();cancelRec();recBusy=false;
+  const c=chat;chat=null;st.cur=null;
+  const meCount=c.msgs.filter(m=>m.who==='me').length;
+  if(!meCount){save();return sprechen()}
+  active=true;
+  const conv={id:c.id,ts:c.id,title:c.sc.t,sc:c.sc.id,msgs:c.msgs.filter(m=>m.who!=='sys').map(m=>m.fix?{who:m.who,text:m.text,fix:m.fix}:{who:m.who,text:m.text}),summary:''};
+  st.convs.push(conv);if(st.convs.length>60)st.convs=st.convs.slice(-60);
+  logResult('gespraech',c.sc.t)(meCount-c.fixes.length,meCount);addXP(5);
+  V.innerHTML=`<h1>Gut gesprochen!</h1><div class="card"><p><b>${meCount}</b> Antworten im Gespräch „${esc(c.sc.t)}“ · <b>${c.fixes.length}</b> Korrekturen</p><div id="refl">${st.key&&meCount>=2?'<p class="mute"><span class="spin"></span> Lena aktualisiert dein Lernprofil …</p>':''}</div></div>
+  ${c.fixes.length?`<div class="card"><p class="lab">Deine Korrekturen – auch unter „Meine Fehler“ gespeichert</p>${c.fixes.map(f=>`<div class="ex"><div><small>Du: ${esc(f.said)}</small>${esc(f.better)}${f.tip?`<small>${esc(f.tip)}</small>`:''}</div><button class="spk" data-say="${esc(f.better)}" aria-label="Anhören">${SPK}</button></div>`).join('')}</div>`:''}
+  <div class="row"><button class="btn y" id="again">Neues Gespräch</button>${c.fixes.length?'<button class="btn ghost" id="drill">Fehler jetzt üben</button>':''}</div>`;
+  $('#again').onclick=()=>{active=false;sprechen()};
+  const dr=$('#drill');if(dr)dr.onclick=()=>{pendingGo='fd:fehler';location.hash='#ueben'};
+  if(st.key&&meCount>=2){
+    const transcript=conv.msgs.map(m=>(m.who==='ai'?'Lena: ':'Lernender: ')+m.text).join('\n').slice(-7000);
+    const fixes=c.fixes.map(f=>`„${f.said}“ → „${f.better}“ (${f.cat})`).join('\n')||'keine';
+    try{
+      const r=await groqChat([{role:'system',content:'Du bist eine erfahrene DaF-Lehrerin und führst ein Lernprofil über einen Deutschlernenden. Antworte NUR mit gültigem JSON.'},{role:'user',content:`Bisheriges Lernprofil: ${st.profile.summary||'(noch leer)'}
+Bisherige Interessen: ${st.profile.interests.join(', ')||'(keine)'}
+Eingestelltes Niveau: ${st.level}
+Korrekturen in diesem Gespräch:
+${fixes}
+Gespräch („${c.sc.t}“):
+${transcript}
+
+Aktualisiere das Profil. Form:
+{"conversation_summary":"1–2 Sätze auf Deutsch: worüber gesprochen wurde und was der Lernende über sich erzählt hat – damit Lena beim nächsten Mal daran anknüpfen kann",
+"profile":"aktualisiertes Lernprofil auf Deutsch, höchstens 80 Wörter, in der Du-Form an den Lernenden: Stärken, wiederkehrende Schwächen, Fortschritt",
+"level":"geschätztes GER-Niveau, z. B. B1+",
+"interests":["bis zu 6 Stichworte zu Leben und Interessen"],
+"focus":["3 konkrete, kurze Lernziele für die nächsten Tage"]}`}],{max:2000,temp:.3});
+      if(r.conversation_summary)conv.summary=String(r.conversation_summary).slice(0,500);
+      if(r.profile)st.profile.summary=String(r.profile).slice(0,900);
+      if(r.level)st.profile.level=String(r.level).slice(0,12);
+      if(Array.isArray(r.interests))st.profile.interests=r.interests.map(String).slice(0,8);
+      if(Array.isArray(r.focus))st.profile.focus=r.focus.map(String).slice(0,4);
+      save();
+      const el=$('#refl');if(el)el.innerHTML=`${conv.summary?`<p class="lab">Lena hat sich gemerkt</p><p>${esc(conv.summary)}</p>`:''}${st.profile.focus.length?`<p class="lab">Dein Fokus jetzt</p><div class="chips">${st.profile.focus.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}`;
+    }catch(e){const el=$('#refl');if(el)el.innerHTML=`<p class="note">Das Profil wird beim nächsten Gespräch aktualisiert. (${esc(ERR(e))})</p>`}
+  }
+  active=false;
+}
+
+/* ---------- Lernen ---------- */
+function lernen(){
+  if(lesson)return drawLesson();
+  const top=catCounts(30)[0],recId=top?CAT_LESSON[top[0]]:null;
+  V.innerHTML=`<h1>Lernen</h1><p>Deine Linie durch die Grammatik. Jede Station: kurze Erklärung, Beispiele zum Anhören, Quiz.${recId?' Die rote Markierung zeigt, was dir gerade am meisten hilft.':''}</p>
+  <div class="line">${L.map(l=>`<button class="stop${st.done[l.id]?' done':''}" data-l="${l.id}"><b>${esc(l.t)}<span class="lv">${l.lv}</span>${l.id===recId?'<span class="lv red">Empfohlen</span>':''}</b><span>${esc(l.sum)}${st.done[l.id]?' · ✓ '+esc(st.done[l.id]):''}</span></button>`).join('')}</div>`;
+  V.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lesson=L.find(x=>x.id===b.dataset.l);drawLesson();scrollTo(0,0)};
+}
+function drawLesson(){
+  const l=lesson;
+  V.innerHTML=`<button class="back" id="lb">← Alle Lektionen</button><h1>${esc(l.t)}</h1><p class="lab">Niveau ${l.lv}</p>
+  <div class="card body">${l.body.map(p=>`<p>${p}</p>`).join('')}</div>
+  <div class="card"><p class="lab">Beispiele</p>${l.ex.map(x=>`<div class="ex"><div>${esc(x[0])}<small>${esc(x[1])}</small></div><button class="spk" data-say="${esc(x[0])}" aria-label="Anhören">${SPK}</button></div>`).join('')}</div>
+  <div id="lq"><button class="btn y" id="lqs">Quiz starten (${l.quiz.length} Fragen)</button></div>`;
+  V.onclick=null;
+  $('#lb').onclick=()=>{lesson=null;lernen()};
+  $('#lqs').onclick=()=>runner($('#lq'),shuffle(l.quiz),{title:l.t,back:drawLesson,again:()=>shuffle(l.quiz),onDone:(s,t)=>{st.done[l.id]=s+'/'+t;logResult('lektion',l.t)(s,t)}});
+}
+
+/* ---------- Üben ---------- */
+const TOPICS=['Adjektivendungen','Präpositionen mit Dativ und Akkusativ','Konjunktiv II','Passiv','Relativsätze','Verben mit Präpositionen','Konnektoren (weil, obwohl, trotzdem …)','Nominalisierung','Wortschatz: Arbeit und Bewerbung','Wortschatz: Wohnen und Behörden','Wortschatz: Gesundheit','Redewendungen im Alltag'];
+function ueben(msg){
+  const openM=st.mistakes.filter(m=>(m.ok||0)<2).length,due=dueWords(99).length;
+  V.innerHTML=`<h1>Üben</h1>
+  <h2>Für dich</h2><p class="note" id="fdnote" style="margin:0 0 10px">${msg?esc(msg):'Aus deinen Gesprächen, Geschichten und Fehlern.'}</p>
+  <div class="grid"><button class="tile hi" data-go="fd:fehler"><b>Meine Fehler</b><span>${openM} offen</span></button><button class="tile hi" data-go="fd:woerter"><b>Meine Wörter</b><span>${due} fällig · ${st.words.length} gesamt</span></button><button class="tile hi" data-go="fd:schwach" style="grid-column:1/-1;min-height:0"><b>Übungen für meine Schwächen</b><span>${catCounts(30).length?'Zu: '+esc(catCounts(30).slice(0,2).map(c=>c[0]).join(', ')):'Neue KI-Übungen auf deinem Niveau'}</span></button></div>
+  <h2 style="margin-top:24px">Wortspiele</h2><div class="grid">${Object.entries(GAMES).map(([k,g])=>`<button class="tile" data-go="game:${k}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></button>`).join('')}</div>
+  <h2 style="margin-top:24px">Übungen</h2><div class="grid">${Object.entries(EX).map(([k,g])=>`<button class="tile" data-go="ex:${k}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></button>`).join('')}</div>
+  <div class="card" style="margin-top:24px"><h2>KI-Übungen</h2><p class="mute">8 neue, gemischte Aufgaben auf Niveau ${esc(st.level)}.</p>
+  <label class="lab" for="topic">Thema</label><select id="topic">${TOPICS.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__">Eigenes Thema …</option></select>
+  <input type="text" id="own" placeholder="z. B. Trennbare Verben" style="margin-top:10px" hidden>
+  <div class="row"><button class="btn y" id="gen">Übungen erstellen</button></div>
+  ${st.key?'':'<p class="note">Braucht deinen kostenlosen Groq-Schlüssel (Einstellungen).</p>'}</div>`;
+  $('#topic').onchange=e=>{$('#own').hidden=e.target.value!=='__'};
+  $('#gen').onclick=()=>{const sel=$('#topic').value;genAI(sel==='__'?($('#own').value.trim()||'gemischte Grammatik'):sel,false)};
+  V.onclick=e=>{const b=e.target.closest('[data-go]');if(b)openPractice(b.dataset.go)};
+  if(pendingGo){const g=pendingGo;pendingGo=null;openPractice(g)}
+}
+function mistakeItems(){
+  const open=st.mistakes.filter(m=>(m.ok||0)<2).sort((a,b)=>(a.rev||0)-(b.rev||0)||b.ts-a.ts).slice(0,8);
+  return shuffle(open).map(m=>{const o=shuffle([plain(m.better),plain(m.said)]);return{k:'mc',q:'Welcher Satz ist richtig?',o,a:o.indexOf(plain(m.better)),x:(m.tip||'')+(m.cat?` (${m.cat})`:''),say:m.better,mid:m.id}});
+}
+function wordItems(){
+  let ws=dueWords(10);if(ws.length<5)ws=[...ws,...st.words.filter(w=>!ws.includes(w)).sort((a,b)=>(a.s||0)-(b.s||0)).slice(0,10-ws.length)];
+  const pool=st.words.length>=6?st.words:[...st.words,...VOC.map(v=>({de:v.a+' '+v.w,en:v.en}))];
+  return shuffle(ws).map((w,i)=>{
+    const others=shuffle(pool.filter(x=>x.de!==w.de&&x.en!==w.en)).slice(0,3);
+    if(i%2===0){const o=shuffle([w.en,...others.map(x=>x.en)]);return{k:'mc',q:`Was bedeutet „${w.de}“?`,o,a:o.indexOf(w.en),x:`${w.de} – ${w.en}`,say:w.de,wid:w.de}}
+    const o=shuffle([w.de,...others.map(x=>x.de)]);return{k:'mc',q:`Wie sagt man „${w.en}“ auf Deutsch?`,o,a:o.indexOf(w.de),x:`${w.de} – ${w.en}`,say:w.de,wid:w.de};
+  });
+}
+function openPractice(go){
+  const[type,k]=go.split(':');
+  if(type==='fd'){
+    if(k==='fehler'){if(!st.mistakes.some(m=>(m.ok||0)<2))return ueben(st.mistakes.length?'Super – alle Fehler sind zweimal richtig wiederholt. Sprich mit Lena für neue.':'Noch keine Fehler gesammelt. Sprich zuerst mit Lena – jede Korrektur landet hier.');
+      return runner(V,mistakeItems(),{title:'Meine Fehler',back:()=>ueben(),again:mistakeItems,onDone:logResult('fehler','Meine Fehler'),onAnswer:(it,ok)=>{const m=st.mistakes.find(x=>x.id===it.mid);if(m){m.rev=(m.rev||0)+1;if(ok)m.ok=(m.ok||0)+1;else m.ok=0;save()}}})}
+    if(k==='woerter'){if(st.words.length<3)return ueben('Noch zu wenige Wörter. Lies eine Geschichte oder sprich mit Lena – neue Wörter werden automatisch gespeichert.');
+      return runner(V,wordItems(),{title:'Meine Wörter',back:()=>ueben(),again:wordItems,onDone:logResult('woerter','Meine Wörter'),onAnswer:(it,ok)=>{const w=st.words.find(x=>x.de===it.wid);if(w){gradeWord(w,ok);save()}}})}
+    if(k==='schwach'){const cats=catCounts(30).slice(0,2).map(c=>c[0]);return genAI(cats.length?'Meine Schwächen: '+cats.join(' und '):(st.profile.focus[0]||'gemischte Grammatik auf meinem Niveau'),true)}
+  }
+  if(type==='game'){const g=GAMES[k];return runner(V,g.make(),{title:g.t,back:()=>ueben(),again:g.make,onDone:logResult('spiel',g.t)})}
+  if(type==='ex'){const x=EX[k];return runner(V,shuffle(x.items),{title:x.t,back:()=>ueben(),again:()=>shuffle(x.items),onDone:logResult('uebung',x.t)})}
+}
+async function genAI(topic,personal){
+  if(!st.key)return ueben('Für KI-Übungen brauchst du zuerst deinen kostenlosen Groq-Schlüssel (Einstellungen).');
+  active=true;V.onclick=null;
+  V.innerHTML=`<button class="back" id="gb">← Zurück</button><h1>${esc(topic)}</h1><div class="card"><p><span class="spin"></span> Lena erstellt Übungen für dich …</p></div>`;
+  let cancelled=false;$('#gb').onclick=()=>{cancelled=true;active=false;ueben()};
+  const recent=st.mistakes.slice(-8).map(m=>`„${m.said}“ → „${m.better}“ (${m.cat})`).join('\n'),words=dueWords(6).map(w=>w.de).join(', ');
+  const prompt=`Erstelle 8 abwechslungsreiche Deutsch-Übungen für einen Lernenden auf Niveau ${st.level} (GER) zum Thema „${topic.slice(0,100)}“.
+${personal&&recent?`Seine echten Fehler aus Gesprächen – erstelle Aufgaben, die genau diese Muster üben (nicht wörtlich kopieren):\n${recent}`:''}
+${personal&&words?`Verwende, wo passend, diese Wörter, die er gerade lernt: ${words}.`:''}
+${st.profile.interests.length?`Alltagsnahe Beispiele, gern passend zu: ${st.profile.interests.slice(0,4).join(', ')}.`:''}
+Antworte NUR mit gültigem JSON: {"items":[…]} mit genau diesen Formaten:
+{"k":"gap","q":"Satz mit ___ als Lücke","o":["…","…","…"],"a":0,"x":"kurze Erklärung auf Deutsch"}
+{"k":"tf","q":"„Ein Satz, der korrekt oder fehlerhaft ist.“","a":false,"x":"Erklärung, bei Fehler mit korrekter Form"}
+{"k":"mc","q":"Frage","o":["…","…","…"],"a":2,"x":"…"}
+{"k":"order","w":"Ein vollständiger Satz, 5–10 Wörter"}
+{"k":"match","q":"Überschrift","p":[["links","rechts"],["…","…"],["…","…"],["…","…"]]}
+Mische: 3 gap, 2 tf, 1 mc, 1 order, 1 match. Genau eine eindeutig richtige Antwort, korrekte Grammatik, richtige Position variieren.`;
+  try{
+    const r=await groqChat([{role:'system',content:'Du erstellst präzise Deutschübungen. Antworte NUR mit gültigem JSON.'},{role:'user',content:prompt}],{max:3500,temp:.6});
+    if(cancelled)return;
+    const items=(r.items||[]).filter(valid);if(items.length<3)throw{code:'parse'};
+    runner(V,items,{title:topic,back:()=>ueben(),onDone:logResult(personal?'schwaechen':'ki',topic)});
+  }catch(e){if(cancelled)return;active=false;V.innerHTML=`<button class="back" id="gb">← Zurück</button><h1>${esc(topic)}</h1><div class="card"><p>${esc(ERR(e))}</p><button class="btn" id="retry">Nochmal versuchen</button></div>`;$('#gb').onclick=()=>ueben();$('#retry').onclick=()=>genAI(topic,personal)}
+}
+
+/* ---------- Einstellungen ---------- */
+const MODELS=[['openai/gpt-oss-120b','GPT-OSS 120B – empfohlen'],['llama-3.3-70b-versatile','Llama 3.3 70B'],['openai/gpt-oss-20b','GPT-OSS 20B – schneller'],['qwen/qwen3.8-27b','Qwen 3.8 27B – Vorschau']];
+function einstellungen(){
+  const sw=(id,on,label)=>`<span>${label}</span><button class="sw" id="${id}" aria-pressed="${on}" aria-label="${esc(label)}"></button>`;
+  V.innerHTML=`<h1>Einstellungen</h1>
+  <div class="card"><h3>KI-Schlüssel (Groq, kostenlos)</h3>
+  <p class="mute">${st.key?'Ein Schlüssel ist gespeichert – nur auf diesem Handy.':'Noch kein Schlüssel gespeichert.'} Hol dir einen unter <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>.</p>
+  <div class="keyrow"><input type="password" id="keyin" placeholder="${st.key?'•••••••• neuer Schlüssel':'gsk_…'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="keysave">Speichern</button></div><p class="note" id="keymsg"></p>
+  <label class="lab" for="model" style="margin-top:12px;display:block">Modell für Lena</label><select id="model">${MODELS.map(([v,t])=>`<option value="${v}"${v===st.model?' selected':''}>${t}</option>`).join('')}</select>
+  <p class="note">Wenn das Limit erreicht ist, springt automatisch Llama 3.3 ein.</p></div>
+  <div class="card"><h3>Lernen</h3><div class="set"><label for="lv">Mein Niveau</label><select id="lv" style="width:auto">${['A2','B1','B2','C1'].map(x=>`<option${x===st.level?' selected':''}>${x}</option>`).join('')}</select></div></div>
+  <div class="card"><h3>Stimme</h3>
+  <label class="lab" for="voice">Deutsche Stimme auf diesem Handy</label><select id="voice">${deVoices.length?deVoices.map(v=>`<option value="${esc(v.name)}"${pickVoice()===v?' selected':''}>${esc(v.name)}</option>`).join(''):'<option value="">Standard</option>'}</select>
+  <div class="row"><button class="btn ghost sm" data-say="Hallo! Ich bin Lena. Schön, dass du heute Deutsch übst.">${SPK} Stimme testen</button></div>
+  <div class="set" style="margin-top:14px">${sw('slow',st.slow,'Langsamer sprechen')}${sw('auto',st.auto,'Lenas Antworten automatisch vorlesen')}${sw('autos',st.autoSend,'Nach der Aufnahme automatisch senden')}</div>
+  <p class="note">Tipp: Mehr Stimmen gibt es in den Handy-Einstellungen unter Sprachausgabe (Android) bzw. Bedienungshilfen › Gesprochene Inhalte (iPhone).</p></div>
+  <div class="card"><h3>Deine Daten</h3><p class="mute">Alles bleibt auf diesem Handy: ${st.convs.length} Gespräche, ${st.mistakes.length} Korrekturen, ${st.words.length} Wörter. Mach ab und zu ein Backup – wenn Browserdaten gelöscht werden, ist sonst alles weg.</p>
+  <div class="row"><button class="btn" id="exp">Backup speichern</button><label class="btn ghost" for="imp" style="cursor:pointer">Backup laden</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+  <div class="row"><button class="btn ghost danger" id="wipe">Alles löschen</button></div><p class="note" id="datamsg"></p></div>`;
+  bindKey(()=>einstellungen());
+  $('#model').onchange=e=>{st.model=e.target.value;save()};
+  $('#lv').onchange=e=>{st.level=e.target.value;save()};
+  $('#voice').onchange=e=>{st.voice=e.target.value;save()};
+  [['slow','slow'],['auto','auto'],['autos','autoSend']].forEach(([id,k])=>{$('#'+id).onclick=e=>{st[k]=!st[k];save();e.currentTarget.setAttribute('aria-pressed',st[k])}});
+  const dm=t=>{$('#datamsg').textContent=t};
+  $('#exp').onclick=()=>{const d={...st,app:'deutsch-taeglich',exported:new Date().toISOString()};delete d.key;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`deutsch-taeglich-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);dm('Backup gespeichert (Downloads).')};
+  $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.app!=='deutsch-taeglich')throw 0;const k=st.key;delete d.app;delete d.exported;delete d.key;Object.assign(st,d);st.key=k;st.profile=Object.assign({summary:'',focus:[],interests:[],level:''},st.profile||{});save();renderTop();dm('Backup geladen.')}catch(_){dm('Diese Datei ist kein gültiges Backup.')}};
+  let armed=0;$('#wipe').onclick=e=>{if(Date.now()-armed>4000){armed=Date.now();e.currentTarget.textContent='Wirklich alles löschen? Nochmal tippen';return}const k=st.key;try{localStorage.removeItem(KEY)}catch(_){}location.hash='#heute';setTimeout(()=>location.reload(),50);if(k)try{localStorage.setItem(KEY,JSON.stringify({key:k}))}catch(_){}};
+}
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+renderTop();route();
+if(st.key)setTimeout(()=>maybeStory(),800);
+}
+
+</script>
+</body>
+</html>
