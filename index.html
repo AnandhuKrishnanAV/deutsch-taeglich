@@ -59,7 +59,7 @@ main{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 24px}
 .wotd .e{font-size:46px;line-height:1}
 .spk{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;flex:none}
 .spk svg,.btn svg{width:20px;height:20px}
-select,input[type=text],textarea{min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;width:100%}
+select,input[type=text],input[type=password],textarea{min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;width:100%}
 .set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
 .sw{width:52px;height:30px;border-radius:99px;border:0;background:var(--line);position:relative}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
@@ -162,6 +162,19 @@ a{color:inherit}
 .danger{color:var(--bad)!important;border-color:var(--bad)!important}
 .tile.hi{border:2px solid var(--y)}
 .bub.ai .spk{width:36px;height:36px}
+.artw{font:800 clamp(34px,10vw,50px)/1.1 Archivo,sans-serif;margin:14px 0 4px;overflow-wrap:anywhere}
+.artcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;text-align:center;min-height:220px;transition:background .2s}
+.artcard.ok{border-color:var(--ok);background:var(--okbg)}.artcard.bad{border-color:var(--bad);background:var(--badbg)}
+.artbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ab{min-height:76px;border-radius:16px;border:0;color:#fff;font:800 26px Archivo,sans-serif}
+.ab.der{background:#2563eb}.ab.die{background:#dc2626}.ab.das{background:#15803d}
+.ab:disabled{opacity:.3}.ab.hit{opacity:1;box-shadow:0 0 0 4px var(--ink)}
+.c-der{color:light-dark(#1d4ed8,#86a8ff)}.c-die{color:light-dark(#c81e1e,#ff8a8a)}.c-das{color:light-dark(#15803d,#6fdc94)}
+.hint{font-size:15px;margin:8px 0 0;color:var(--mute)}
+.pbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:var(--ok)}
+.bigstat{font:800 44px Archivo,sans-serif;line-height:1.1}
+.tile span b{display:inline;font:inherit;font-weight:700;margin:0}
+.sc .pbar{max-width:100%}
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}}
 </style>
 </head>
@@ -187,10 +200,16 @@ const today=()=>fmt(new Date());
 const dayNo=()=>{const d=new Date();return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.random()*(j+1)|0;[a[j],a[k]]=[a[k],a[j]]}return a};
 const KEY='deutsch-taeglich-v2';
+const CANON='deutsch-taeglich.vercel.app';
+// Every Vercel URL is a separate storage area: always use the one main address.
+if(/\.vercel\.app$/.test(location.hostname)&&location.hostname!==CANON){let k='';try{k=JSON.parse(localStorage.getItem(KEY)||'{}').key||''}catch(e){}location.replace('https://'+CANON+'/'+(k?'#k='+encodeURIComponent(k):''))}
 const st={xp:0,days:[],level:'B2',slow:false,auto:true,autoSend:true,key:'',model:'openai/gpt-oss-120b',voice:'',stories:{},done:{},profile:{},mistakes:[],words:[],convs:[],results:[],cur:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 st.profile=Object.assign({summary:'',focus:[],interests:[],level:''},st.profile||{});
 function save(){const s=()=>localStorage.setItem(KEY,JSON.stringify(st));try{s()}catch(e){try{st.convs=st.convs.slice(-12);st.results=st.results.slice(-150);s()}catch(_){}}}
+{const m=/^#k=([^&]+)/.exec(location.hash);if(m){try{const k=decodeURIComponent(m[1]);if(/^gsk_[\w-]{20,}$/.test(k)){st.key=k;save()}}catch(e){}history.replaceState(null,'',location.pathname+'#heute')}}
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function streak(){let n=0;const d=new Date();if(!st.days.includes(fmt(d)))d.setDate(d.getDate()-1);while(st.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1)}return n}
 function renderTop(){const s=streak();$('#pill').textContent=`${s} ${s===1?'Tag':'Tage'} · ${st.xp} XP`}
@@ -364,7 +383,6 @@ rf:{t:'Richtig oder falsch?',d:'Ist der Satz korrekt?',items:[{k:'tf',q:'„Ich 
 satz:{t:'Satzbau',d:'Bring die Wörter in Ordnung',items:['Morgen fahre ich mit dem Zug nach München.','Ich weiß, dass du recht hast.','Kannst du mir bitte das Salz geben?','Obwohl es regnet, gehen wir joggen.','Die Wohnung wurde letztes Jahr renoviert.','Ich habe keine Lust, heute zu kochen.'].map(w=>({k:'order',w}))}
 };
 const GAMES={
-artikel:{t:'Artikel-Jagd',d:'der, die oder das?',make:()=>shuffle(VOC).slice(0,12).map(v=>({k:'mc',pic:v.e,q:v.w,o:['der','die','das'],a:['der','die','das'].indexOf(v.a),x:`${v.a} ${v.w}${v.p?' · Plural: die '+v.p:''} – ${v.en}`,say:v.a+' '+v.w}))},
 bild:{t:'Bild-Rätsel',d:'Welches Wort passt zum Bild?',make:()=>shuffle(VOC).slice(0,10).map(v=>{const o=shuffle([v,...shuffle(VOC.filter(z=>z!==v)).slice(0,3)]);return{k:'mc',pic:v.e,q:'Wie heißt das auf Deutsch?',o:o.map(z=>z.a+' '+z.w),a:o.indexOf(v),x:v.en,say:v.a+' '+v.w}})},
 salat:{t:'Buchstabensalat',d:'Bau das Wort aus Buchstaben',make:()=>shuffle(VOC.filter(v=>v.w.length<=9)).slice(0,8).map(v=>({k:'spell',pic:v.e,q:`Buchstabensalat · ${v.a} …`,w:v.w,x:`${v.a} ${v.w} – ${v.en}`,say:v.a+' '+v.w}))},
 plural:{t:'Plural-Profi',d:'Wie heißt die Mehrzahl?',make:()=>shuffle(VOC.filter(v=>v.p)).slice(0,10).map(v=>{const c=shuffle([...new Set([v.w+'e',v.w+'en',v.w+'s',v.w+'er',v.w+'n',v.w])].filter(z=>z!==v.p)).slice(0,2);const o=shuffle([v.p,...c]);return{k:'mc',pic:v.e,q:`${v.a} ${v.w} → die …?`,o:o.map(z=>'die '+z),a:o.indexOf(v.p),x:v.en,say:'die '+v.p}})}
@@ -487,7 +505,7 @@ function runner(box,items,o){
 
 /* ---------- Views ---------- */
 const V=$('#view');
-let lesson=null,chat=null,pending=false,genStory=false,storyErr='',viewDate=null,pendingGo=null,recBusy=false;
+let artStop=null,lesson=null,chat=null,pending=false,genStory=false,storyErr='',viewDate=null,pendingGo=null,recBusy=false;
 if(st.cur){const sc=SCEN.find(x=>x.id===st.cur.scId);if(sc)chat={...st.cur,sc}}
 const ERR=e=>{const c=e&&e.code;return c==='no_key'?'Bitte zuerst deinen kostenlosen Groq-Schlüssel speichern (Einstellungen).':c==='bad_key'?'Der Groq-Schlüssel funktioniert nicht. Bitte in den Einstellungen prüfen.':c==='rate_limited'?'Das kostenlose Limit ist kurz erreicht. Warte eine Minute und versuch es nochmal.':c==='offline'?'Keine Internetverbindung.':'Etwas ist schiefgelaufen. Bitte nochmal versuchen.'};
 const plain=s=>{s=String(s).trim().replace(/[.!?]+$/,'');return s.charAt(0).toUpperCase()+s.slice(1)};
@@ -496,14 +514,17 @@ function route(){
   const v=(location.hash||'#heute').slice(1);
   const name=['heute','lesen','sprechen','lernen','ueben','einstellungen'].includes(v)?v:'heute';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===name));
+  if(artStop){artStop();artStop=null}
   active=false;V.onclick=null;
   ({heute,lesen,sprechen,lernen,ueben,einstellungen})[name]();
 }
 window.addEventListener('hashchange',()=>{stopSpeak();if(rec){cancelRec();recBusy=false}lesson=null;route();scrollTo(0,0)});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')===(location.hash||'#heute')){e.preventDefault();stopSpeak();if(rec){cancelRec();recBusy=false}lesson=null;route();scrollTo(0,0)}});
 
-const setupHTML=()=>`<div class="card warn"><h3>Einrichtung: kostenloser KI-Schlüssel</h3><p class="mute">Lena, die Tagesgeschichten und KI-Übungen laufen mit offenen KI-Modellen über Groq – kostenlos, ohne Kreditkarte.</p><ol class="steps"><li>Öffne <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> und melde dich an (z. B. mit Google).</li><li>Tippe auf <b>Create API Key</b> und kopiere den Schlüssel.</li><li>Füge ihn hier ein. Er wird nur auf diesem Handy gespeichert.</li></ol><div class="keyrow"><input type="password" id="keyin" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="keysave">Speichern</button></div><p class="note" id="keymsg"></p></div>`;
+const setupHTML=()=>`<div class="card warn"><h3>Einrichtung: kostenloser KI-Schlüssel</h3><p class="mute">Lena, die Tagesgeschichten und KI-Übungen laufen mit offenen KI-Modellen über Groq – kostenlos, ohne Kreditkarte.</p><ol class="steps"><li>Öffne <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> und melde dich an (z. B. mit Google).</li><li>Tippe auf <b>Create API Key</b> und kopiere den Schlüssel.</li><li>Füge ihn hier ein. Er wird nur auf diesem Handy gespeichert.</li></ol><div class="keyrow"><input type="password" id="keyin" placeholder="gsk_…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="keysave">Speichern</button></div><div class="row"><button class="btn ghost sm" id="paste">Aus Zwischenablage einfügen</button></div><p class="note" id="keymsg"></p></div>`;
 function bindKey(after){
+  const ps=$('#paste');if(ps)ps.onclick=async()=>{try{const t=(await navigator.clipboard.readText()).trim();if(t)$('#keyin').value=t;else $('#keymsg').textContent='Die Zwischenablage ist leer.'}catch(e){$('#keymsg').textContent='Einfügen nicht erlaubt – tippe lange ins Feld und wähle „Einsetzen“.'}};
+  const ck=$('#copykey');if(ck)ck.onclick=async()=>{try{await navigator.clipboard.writeText(st.key);$('#keymsg').textContent='Schlüssel kopiert. Behalte ihn für dich.'}catch(e){$('#keymsg').textContent='Kopieren nicht möglich.'}};
   const b=$('#keysave');if(!b)return;
   b.onclick=async()=>{
     const v=$('#keyin').value.trim(),m=$('#keymsg');
@@ -526,6 +547,7 @@ function heute(){
   const openM=st.mistakes.filter(m=>(m.ok||0)<2).length,due=dueWords(99).length;
   V.innerHTML=`<section class="hero"><h1>${greet}</h1><p>${sn?`Du lernst seit <b>${sn} ${sn===1?'Tag':'Tagen'}</b> am Stück. Weiter so!`:'Heute ist ein guter Tag zum Lernen.'}</p>
   <div class="week">${days.map((d,k)=>`<div class="st${st.days.includes(fmt(d))?' on':''}${k===6?' now':''}"><b></b><span>${wd[d.getDay()]}</span></div>`).join('')}</div></section>
+  ${isIOS&&!isStandalone?'<div class="card warn"><h3>Tipp fürs iPhone</h3><p>Tippe in Safari auf <b>Teilen</b> → <b>Zum Home-Bildschirm</b> und öffne die App danach <b>nur noch über dieses Symbol</b>. Safari und das Home-Bildschirm-Symbol speichern getrennt – und Safari löscht Daten von Webseiten nach einigen Tagen ohne Nutzung.</p></div>':''}
   ${st.key?'':setupHTML()}
   <div class="card"><p class="lab">Dein Lernprofil${p.level?' · geschätzt '+esc(p.level):''}</p>
   ${p.summary?`<p>${esc(p.summary)}</p>`:'<p class="mute">Nach deinem ersten Gespräch mit Lena steht hier, was du schon gut kannst und woran du arbeiten solltest.</p>'}
@@ -538,6 +560,7 @@ function heute(){
     <button class="tile" data-go="fd:fehler"><b>Meine Fehler</b><span>${openM} zum Wiederholen</span></button>
     <button class="tile" data-go="fd:woerter"><b>Meine Wörter</b><span>${due} fällig von ${st.words.length}</span></button>
     <button class="tile" data-go="fd:schwach"><b>Für meine Schwächen</b><span>Übungen nur für dich</span></button>
+    <button class="tile hi" data-go="art:home" style="grid-column:1/-1;min-height:0"><b>Artikel-Trainer</b><span><b class="c-der">der</b> · <b class="c-die">die</b> · <b class="c-das">das</b> – ${artMastered(allNouns())} von ${allNouns().length} Wörtern sicher</span></button>
   </div>
   <div class="card" style="margin-top:14px"><p class="lab">Wort des Tages</p><div class="wotd"><span class="e" aria-hidden="true">${w.e}</span><div style="flex:1"><h3 style="margin:0">${esc(w.a+' '+w.w)}</h3><span class="mute">${w.p?'die '+esc(w.p)+' · ':''}${esc(w.en)}</span></div><button class="spk" data-say="${esc(w.a+' '+w.w)}" aria-label="Anhören">${SPK}</button></div></div>`;
   bindKey();
@@ -784,7 +807,7 @@ function ueben(msg){
   V.innerHTML=`<h1>Üben</h1>
   <h2>Für dich</h2><p class="note" id="fdnote" style="margin:0 0 10px">${msg?esc(msg):'Aus deinen Gesprächen, Geschichten und Fehlern.'}</p>
   <div class="grid"><button class="tile hi" data-go="fd:fehler"><b>Meine Fehler</b><span>${openM} offen</span></button><button class="tile hi" data-go="fd:woerter"><b>Meine Wörter</b><span>${due} fällig · ${st.words.length} gesamt</span></button><button class="tile hi" data-go="fd:schwach" style="grid-column:1/-1;min-height:0"><b>Übungen für meine Schwächen</b><span>${catCounts(30).length?'Zu: '+esc(catCounts(30).slice(0,2).map(c=>c[0]).join(', ')):'Neue KI-Übungen auf deinem Niveau'}</span></button></div>
-  <h2 style="margin-top:24px">Wortspiele</h2><div class="grid">${Object.entries(GAMES).map(([k,g])=>`<button class="tile" data-go="game:${k}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></button>`).join('')}</div>
+  <h2 style="margin-top:24px">Wortspiele</h2><div class="grid"><button class="tile hi art" data-go="art:home" style="grid-column:1/-1;min-height:0"><b>Artikel-Trainer</b><span><b class="c-der">der</b> · <b class="c-die">die</b> · <b class="c-das">das</b> für ${allNouns().length} Wörter · ${artMastered(allNouns())} sicher</span></button>${Object.entries(GAMES).map(([k,g])=>`<button class="tile" data-go="game:${k}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></button>`).join('')}</div>
   <h2 style="margin-top:24px">Übungen</h2><div class="grid">${Object.entries(EX).map(([k,g])=>`<button class="tile" data-go="ex:${k}"><b>${esc(g.t)}</b><span>${esc(g.d)}</span></button>`).join('')}</div>
   <div class="card" style="margin-top:24px"><h2>KI-Übungen</h2><p class="mute">8 neue, gemischte Aufgaben auf Niveau ${esc(st.level)}.</p>
   <label class="lab" for="topic">Thema</label><select id="topic">${TOPICS.map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__">Eigenes Thema …</option></select>
@@ -811,6 +834,7 @@ function wordItems(){
 }
 function openPractice(go){
   const[type,k]=go.split(':');
+  if(type==='art')return artikelHome();
   if(type==='fd'){
     if(k==='fehler'){if(!st.mistakes.some(m=>(m.ok||0)<2))return ueben(st.mistakes.length?'Super – alle Fehler sind zweimal richtig wiederholt. Sprich mit Lena für neue.':'Noch keine Fehler gesammelt. Sprich zuerst mit Lena – jede Korrektur landet hier.');
       return runner(V,mistakeItems(),{title:'Meine Fehler',back:()=>ueben(),again:mistakeItems,onDone:logResult('fehler','Meine Fehler'),onAnswer:(it,ok)=>{const m=st.mistakes.find(x=>x.id===it.mid);if(m){m.rev=(m.rev||0)+1;if(ok)m.ok=(m.ok||0)+1;else m.ok=0;save()}}})}
@@ -846,6 +870,136 @@ Mische: 3 gap, 2 tf, 1 mc, 1 order, 1 match. Genau eine eindeutig richtige Antwo
   }catch(e){if(cancelled)return;active=false;V.innerHTML=`<button class="back" id="gb">← Zurück</button><h1>${esc(topic)}</h1><div class="card"><p>${esc(ERR(e))}</p><button class="btn" id="retry">Nochmal versuchen</button></div>`;$('#gb').onclick=()=>ueben();$('#retry').onclick=()=>genAI(topic,personal)}
 }
 
+/* ---------- Artikel-Trainer ---------- */
+const NOUN_SRC={
+'Wohnen':'der|Raum|Räume|room;das|Zimmer|Zimmer|room;die|Küche|Küchen|kitchen;das|Bad|Bäder|bathroom;das|Schlafzimmer|Schlafzimmer|bedroom;das|Wohnzimmer|Wohnzimmer|living room;der|Flur|Flure|hallway;die|Treppe|Treppen|stairs;der|Balkon|Balkone|balcony;der|Keller|Keller|basement;das|Dach|Dächer|roof;die|Wand|Wände|wall;der|Boden|Böden|floor;die|Decke|Decken|ceiling, blanket;der|Schrank|Schränke|cupboard;das|Regal|Regale|shelf;der|Tisch|Tische|table;das|Sofa|Sofas|sofa;der|Teppich|Teppiche|carpet;der|Spiegel|Spiegel|mirror;die|Heizung|Heizungen|heating;die|Steckdose|Steckdosen|socket;die|Miete|Mieten|rent;der|Vermieter|Vermieter|landlord;der|Mietvertrag|Mietverträge|rental contract;das|Kissen|Kissen|pillow;der|Müll||rubbish;die|Waschmaschine|Waschmaschinen|washing machine;der|Kühlschrank|Kühlschränke|fridge;der|Herd|Herde|stove;der|Ofen|Öfen|oven;das|Waschbecken|Waschbecken|washbasin;die|Dusche|Duschen|shower;die|Badewanne|Badewannen|bathtub;das|Handtuch|Handtücher|towel;die|Wohnung|Wohnungen|flat;das|Gebäude|Gebäude|building;der|Aufzug|Aufzüge|lift',
+'Küche & Essen':'der|Teller|Teller|plate;die|Tasse|Tassen|cup;das|Glas|Gläser|glass;die|Gabel|Gabeln|fork;das|Messer|Messer|knife;der|Topf|Töpfe|pot;die|Pfanne|Pfannen|pan;die|Flasche|Flaschen|bottle;das|Frühstück|Frühstücke|breakfast;das|Mittagessen|Mittagessen|lunch;das|Abendessen|Abendessen|dinner;das|Brötchen|Brötchen|bread roll;der|Reis||rice;die|Nudel|Nudeln|noodle;das|Fleisch||meat;das|Hähnchen|Hähnchen|chicken;die|Wurst|Würste|sausage;das|Gemüse||vegetables;das|Obst||fruit;der|Salat|Salate|salad;die|Suppe|Suppen|soup;das|Salz||salt;der|Pfeffer||pepper;der|Zucker||sugar;das|Mehl||flour;das|Öl|Öle|oil;der|Saft|Säfte|juice;das|Wasser||water;die|Sahne||cream;die|Speisekarte|Speisekarten|menu;das|Trinkgeld|Trinkgelder|tip;der|Nachtisch|Nachtische|dessert;das|Getränk|Getränke|drink;das|Gericht|Gerichte|dish;der|Geschmack|Geschmäcker|taste',
+'Kleidung & Körper':'die|Hose|Hosen|trousers;das|Hemd|Hemden|shirt;das|Kleid|Kleider|dress;der|Rock|Röcke|skirt;der|Mantel|Mäntel|coat;der|Pullover|Pullover|sweater;der|Gürtel|Gürtel|belt;die|Mütze|Mützen|cap;der|Handschuh|Handschuhe|glove;der|Stiefel|Stiefel|boot;der|Kopf|Köpfe|head;das|Gesicht|Gesichter|face;das|Auge|Augen|eye;das|Ohr|Ohren|ear;die|Nase|Nasen|nose;der|Mund|Münder|mouth;der|Zahn|Zähne|tooth;der|Hals|Hälse|neck;die|Schulter|Schultern|shoulder;der|Arm|Arme|arm;die|Hand|Hände|hand;der|Finger|Finger|finger;der|Bauch|Bäuche|belly;der|Rücken|Rücken|back;das|Bein|Beine|leg;das|Knie|Knie|knee;der|Fuß|Füße|foot;das|Herz|Herzen|heart;das|Haar|Haare|hair;die|Haut|Häute|skin',
+'Stadt & Verkehr':'die|Stadt|Städte|city;das|Dorf|Dörfer|village;die|Straße|Straßen|street;der|Platz|Plätze|square, space;die|Kreuzung|Kreuzungen|crossroads;die|Ampel|Ampeln|traffic light;die|Brücke|Brücken|bridge;der|Bahnhof|Bahnhöfe|station;die|Haltestelle|Haltestellen|stop;die|U-Bahn|U-Bahnen|underground;die|Straßenbahn|Straßenbahnen|tram;die|Fahrkarte|Fahrkarten|ticket;der|Fahrplan|Fahrpläne|timetable;die|Verspätung|Verspätungen|delay;der|Flughafen|Flughäfen|airport;das|Taxi|Taxis|taxi;der|Parkplatz|Parkplätze|parking space;die|Apotheke|Apotheken|pharmacy;die|Bank|Banken|bank;das|Geschäft|Geschäfte|shop;der|Supermarkt|Supermärkte|supermarket;das|Kino|Kinos|cinema;das|Museum|Museen|museum;die|Kirche|Kirchen|church;der|Park|Parks|park;das|Rathaus|Rathäuser|town hall;die|Polizei||police;der|Weg|Wege|way;die|Richtung|Richtungen|direction;das|Gleis|Gleise|platform, track;der|Verkehr||traffic;der|Fahrer|Fahrer|driver;die|Ecke|Ecken|corner',
+'Arbeit & Büro':'die|Arbeit|Arbeiten|work;der|Job|Jobs|job;die|Stelle|Stellen|position;die|Bewerbung|Bewerbungen|application;der|Lebenslauf|Lebensläufe|CV;das|Vorstellungsgespräch|Vorstellungsgespräche|job interview;der|Vertrag|Verträge|contract;das|Gehalt|Gehälter|salary;der|Chef|Chefs|boss;der|Kollege|Kollegen|colleague;das|Team|Teams|team;die|Firma|Firmen|company;das|Unternehmen|Unternehmen|company;das|Büro|Büros|office;die|Besprechung|Besprechungen|meeting;der|Termin|Termine|appointment;die|Aufgabe|Aufgaben|task;das|Projekt|Projekte|project;die|Erfahrung|Erfahrungen|experience;die|Kenntnis|Kenntnisse|knowledge;die|Schicht|Schichten|shift;der|Urlaub|Urlaube|holiday;die|Kündigung|Kündigungen|notice of termination;der|Bericht|Berichte|report;die|Datenbank|Datenbanken|database;die|Tabelle|Tabellen|table, spreadsheet;das|Diagramm|Diagramme|chart;die|Analyse|Analysen|analysis;der|Kunde|Kunden|customer;die|Kasse|Kassen|till, checkout;das|Lager|Lager|warehouse;die|Ware|Waren|goods;der|Preis|Preise|price;das|Angebot|Angebote|offer;die|Lieferung|Lieferungen|delivery;der|Umsatz|Umsätze|revenue;das|Ziel|Ziele|goal;die|Ausbildung|Ausbildungen|vocational training;das|Studium|Studien|studies;die|Prüfung|Prüfungen|exam;das|Zeugnis|Zeugnisse|certificate;der|Praktikant|Praktikanten|intern;die|Leistung|Leistungen|performance',
+'Ämter & Gesundheit':'das|Amt|Ämter|public office;die|Behörde|Behörden|authority;der|Ausweis|Ausweise|ID card;der|Pass|Pässe|passport;das|Visum|Visa|visa;die|Anmeldung|Anmeldungen|registration;das|Formular|Formulare|form;die|Unterschrift|Unterschriften|signature;der|Antrag|Anträge|application form;die|Versicherung|Versicherungen|insurance;die|Krankenkasse|Krankenkassen|health insurance;das|Konto|Konten|account;die|Gebühr|Gebühren|fee;der|Brief|Briefe|letter;das|Paket|Pakete|parcel;die|Adresse|Adressen|address;die|Nummer|Nummern|number;das|Datum|Daten|date;die|Frist|Fristen|deadline;der|Arzt|Ärzte|doctor;das|Krankenhaus|Krankenhäuser|hospital;die|Praxis|Praxen|practice;das|Rezept|Rezepte|prescription, recipe;die|Tablette|Tabletten|pill;die|Krankheit|Krankheiten|illness;der|Schmerz|Schmerzen|pain;das|Fieber||fever;die|Erkältung|Erkältungen|cold;die|Gesundheit||health;die|Bescheinigung|Bescheinigungen|certificate (official);der|Bescheid|Bescheide|official notice;die|Genehmigung|Genehmigungen|permit',
+'Zeit & Natur':'der|Tag|Tage|day;die|Woche|Wochen|week;der|Monat|Monate|month;das|Jahr|Jahre|year;die|Stunde|Stunden|hour;die|Minute|Minuten|minute;der|Morgen|Morgen|morning;der|Abend|Abende|evening;die|Nacht|Nächte|night;das|Wochenende|Wochenenden|weekend;der|Montag|Montage|Monday;der|Januar|Januare|January;der|Sommer|Sommer|summer;der|Winter|Winter|winter;der|Frühling|Frühlinge|spring;der|Herbst|Herbste|autumn;das|Wetter||weather;der|Wind|Winde|wind;die|Wolke|Wolken|cloud;das|Gewitter|Gewitter|thunderstorm;der|Himmel|Himmel|sky;die|Erde||earth;der|Wald|Wälder|forest;der|See|Seen|lake;der|Fluss|Flüsse|river;das|Ufer|Ufer|shore;die|Insel|Inseln|island;der|Strand|Strände|beach;das|Feld|Felder|field;das|Blatt|Blätter|leaf;der|Stein|Steine|stone;das|Gras|Gräser|grass;die|Natur||nature;die|Temperatur|Temperaturen|temperature',
+'Gefühle & Ideen':'die|Liebe||love;die|Angst|Ängste|fear;die|Freude|Freuden|joy;das|Glück||luck, happiness;die|Hoffnung|Hoffnungen|hope;der|Mut||courage;die|Sorge|Sorgen|worry;der|Ärger||anger, trouble;das|Gefühl|Gefühle|feeling;die|Idee|Ideen|idea;der|Gedanke|Gedanken|thought;die|Meinung|Meinungen|opinion;die|Frage|Fragen|question;die|Antwort|Antworten|answer;das|Problem|Probleme|problem;die|Lösung|Lösungen|solution;der|Grund|Gründe|reason;das|Ergebnis|Ergebnisse|result;die|Entscheidung|Entscheidungen|decision;die|Möglichkeit|Möglichkeiten|possibility;die|Freiheit|Freiheiten|freedom;die|Wahrheit|Wahrheiten|truth;das|Leben|Leben|life;der|Tod|Tode|death;die|Zukunft||future;die|Vergangenheit||past;der|Erfolg|Erfolge|success;der|Fehler|Fehler|mistake;die|Geduld||patience;das|Vertrauen||trust;die|Beziehung|Beziehungen|relationship;die|Freundschaft|Freundschaften|friendship;die|Hochzeit|Hochzeiten|wedding;die|Familie|Familien|family;der|Mann|Männer|man, husband;die|Frau|Frauen|woman, wife;das|Kind|Kinder|child;das|Mädchen|Mädchen|girl;der|Junge|Jungen|boy;der|Bruder|Brüder|brother;die|Schwester|Schwestern|sister;der|Nachbar|Nachbarn|neighbour;der|Optimismus||optimism',
+'Technik & Freizeit':'der|Computer|Computer|computer;das|Internet||internet;die|E-Mail|E-Mails|email;das|Passwort|Passwörter|password;der|Bildschirm|Bildschirme|screen;die|Tastatur|Tastaturen|keyboard;das|Programm|Programme|program;die|App|Apps|app;die|Webseite|Webseiten|website;das|Netzwerk|Netzwerke|network;der|Akku|Akkus|battery;das|Ladegerät|Ladegeräte|charger;die|Nachricht|Nachrichten|message, news;das|Foto|Fotos|photo;das|Video|Videos|video;die|Musik||music;das|Lied|Lieder|song;das|Spiel|Spiele|game;der|Sport||sport;der|Verein|Vereine|club;das|Training|Trainings|training;die|Mannschaft|Mannschaften|team (sport);das|Tor|Tore|goal, gate;die|Reise|Reisen|trip;das|Hotel|Hotels|hotel;die|Unterkunft|Unterkünfte|accommodation;das|Zelt|Zelte|tent;der|Ausflug|Ausflüge|excursion;die|Zeitung|Zeitungen|newspaper;der|Film|Filme|film;die|Serie|Serien|series;das|Konzert|Konzerte|concert;das|Fest|Feste|celebration;der|Geburtstag|Geburtstage|birthday;der|Motor|Motoren|engine;die|Technik|Techniken|technology'
+};
+const NOUNS=[];
+{const seen=new Set();for(const[t,s]of Object.entries(NOUN_SRC))for(const r of s.split(';')){const[a,w,p,en]=r.split('|');const k=w.toLowerCase();if(seen.has(k))continue;seen.add(k);NOUNS.push({a,w,p,en,t})}
+ VOC.forEach(v=>{const k=v.w.toLowerCase();if(!seen.has(k)){seen.add(k);NOUNS.push({a:v.a,w:v.w,p:v.p,en:v.en,t:'Grundwortschatz'})}});}
+function allNouns(){
+  const seen=new Set(NOUNS.map(n=>n.w.toLowerCase())),out=NOUNS.slice();
+  (st.artCustom||[]).forEach(n=>{const k=n.w.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(n)}});
+  st.words.forEach(w=>{const m=/^(der|die|das)\s+([A-ZÄÖÜ][\wäöüß-]+)$/.exec(String(w.de).trim());if(m&&!seen.has(m[2].toLowerCase())){seen.add(m[2].toLowerCase());out.push({a:m[1],w:m[2],p:'',en:w.en,t:'Meine Wörter'})}});
+  return out;
+}
+const ART_DAYS=['montag','dienstag','mittwoch','donnerstag','freitag','samstag','sonntag','januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember','frühling','sommer','herbst','winter'];
+function artRule(n){
+  const w=n.w,x=w.toLowerCase(),a=n.a;
+  const R=[[/(ung|heit|keit|schaft|ion|tät|ik|ei|enz|anz|tur)$/,'die'],[/(chen|lein)$/,'das'],[/(ment|nis|ium|eum)$/,'das'],[/[^a]um$/,'das'],[/(ling|ismus|ist|or|ant|ig|ich)$/,'der']];
+  if(ART_DAYS.includes(x))return a==='der'?'Wochentage, Monate und Jahreszeiten sind immer der.':'';
+  for(const[re,art]of R){const m=re.exec(x);if(m){const end=m[1]||m[0];return art===a?`Endung -${end} → ${art}.`:`Ausnahme! Wörter auf -${end} sind meist ${art}, aber: ${a} ${w}.`}}
+  const comp=allNouns().filter(o=>o.w.length>=3&&o.w.length<w.length&&x.endsWith(o.w.toLowerCase())&&!o.w.includes('-')).sort((p,q)=>q.w.length-p.w.length)[0];
+  if(comp&&comp.a===a)return `Zusammengesetztes Wort: das letzte Wort bestimmt – ${comp.a} ${comp.w}.`;
+  if(/^ge/.test(x)&&x.length>5)return a==='das'?'Viele Wörter mit Ge- am Anfang sind das.':`Achtung: Ge-Wörter sind oft das, aber hier ${a}.`;
+  if(/e$/.test(x))return a==='die'?'Endung -e → meist die.':a==='der'?'Männliche Personen und Tiere auf -e sind der (der Junge, der Kollege).':'Ausnahme: das + -e (das Auge, das Ende).';
+  if(/[oi]$/.test(x)&&a==='das')return 'Fremdwörter auf -o/-i sind oft das (das Auto, das Taxi).';
+  if(/er$/.test(x)&&a==='der')return 'Personen und Geräte auf -er sind oft der.';
+  return 'Keine feste Regel – einfach mit dem Artikel lernen.';
+}
+const artRec=w=>(st.art||(st.art={}))[w]||null;
+function artGrade(n,ok){const A=st.art||(st.art={});const r=A[n.w]||{s:0,n:0,bad:0};r.n++;if(ok)r.s=Math.min(r.s+1,5);else{r.s=0;r.bad++}r.due=Date.now()+[0,1,3,7,14,30][r.s]*864e5;A[n.w]=r}
+const artMastered=list=>list.filter(n=>(artRec(n.w)?.s||0)>=3).length;
+function artPick(pool,k){
+  const now=Date.now(),due=[],fresh=[],rest=[];
+  pool.forEach(n=>{const r=artRec(n.w);if(!r)fresh.push(n);else if(r.due<=now&&r.s<5)due.push(n);else rest.push(n)});
+  due.sort((p,q)=>(artRec(p.w).s-artRec(q.w).s));
+  return shuffle([...due.slice(0,Math.ceil(k*.6)),...shuffle(fresh),...due.slice(Math.ceil(k*.6)),...rest.sort((p,q)=>artRec(p.w).due-artRec(q.w).due)].slice(0,k));
+}
+function artikelHome(msg){
+  active=false;V.onclick=null;
+  const all=allNouns(),m=artMastered(all),hard=all.filter(n=>{const r=artRec(n.w);return r&&r.bad>0&&r.s<3});
+  const topics=[...new Set(all.map(n=>n.t))];
+  V.innerHTML=`<button class="back" id="ab">← Üben</button><h1>Artikel-Trainer</h1>
+  <p>Lerne <b class="c-der">der</b>, <b class="c-die">die</b> oder <b class="c-das">das</b> für jedes Wort. Falsche Wörter kommen öfter wieder, bis du sie sicher kannst.</p>
+  <div class="card"><div class="bigstat">${m}<span class="mute" style="font-size:20px"> / ${all.length} sicher</span></div><div class="pbar"><i style="width:${all.length?m/all.length*100:0}%"></i></div>
+  ${st.artBest?`<p class="note">Blitz-Rekord: ${st.artBest} richtige in 60 Sekunden</p>`:''}</div>
+  ${msg?`<p class="note" style="margin:0 0 10px">${esc(msg)}</p>`:''}
+  <div class="grid"><button class="tile hi" data-m="mix"><b>Gemischt üben</b><span>15 Wörter, fällige zuerst</span></button><button class="tile hi" data-m="blitz"><b>Blitz 60 s</b><span>So viele wie möglich</span></button>
+  <button class="tile" data-m="fehler" style="grid-column:1/-1;min-height:0"><b>Meine schweren Wörter</b><span>${hard.length} Wörter, die du schon falsch hattest</span></button></div>
+  <h2 style="margin-top:22px">Themen</h2>
+  ${topics.map(t=>{const l=all.filter(n=>n.t===t),mm=artMastered(l);return `<button class="sc" data-t="${esc(t)}"><b>${esc(t)}</b><span>${mm} / ${l.length} sicher</span><div class="pbar"><i style="width:${l.length?mm/l.length*100:0}%"></i></div></button>`}).join('')}
+  <div class="card" style="margin-top:16px"><h3>Neues Thema mit KI</h3><p class="mute">Lena sucht 20 nützliche Nomen zu deinem Thema, z. B. „Supermarkt“, „Bewerbung“ oder „Hochzeit“.</p>
+  <div class="keyrow"><input type="text" id="atopic" placeholder="Thema eingeben"><button class="btn" id="agen">Holen</button></div><p class="note" id="amsg">${st.key?'':'Braucht deinen Groq-Schlüssel (Einstellungen).'}</p></div>
+  <p class="note">Merkhilfe: <b class="c-der">der = blau</b>, <b class="c-die">die = rot</b>, <b class="c-das">das = grün</b>. Stell dir die Farben beim Lernen vor.</p>`;
+  $('#ab').onclick=()=>ueben();
+  V.onclick=e=>{
+    const b=e.target.closest('[data-m],[data-t]');if(!b)return;
+    if(b.dataset.t)return artRound(artPick(all.filter(n=>n.t===b.dataset.t),15),b.dataset.t,false);
+    const md=b.dataset.m;
+    if(md==='mix')return artRound(artPick(all,15),'Gemischt',false);
+    if(md==='blitz')return artRound(artPick(all,80),'Blitz',true);
+    if(md==='fehler'){if(!hard.length)return artikelHome('Noch keine schweren Wörter – super! Üb erst gemischt.');return artRound(shuffle(hard).slice(0,15),'Schwere Wörter',false)}
+  };
+  $('#agen').onclick=async()=>{
+    const t=$('#atopic').value.trim().slice(0,60),m=$('#amsg');
+    if(!t){m.textContent='Bitte ein Thema eingeben.';return}
+    if(!st.key){m.textContent='Bitte zuerst den Groq-Schlüssel in den Einstellungen speichern.';return}
+    m.innerHTML='<span class="spin"></span> Lena sucht Wörter …';
+    try{
+      const r=await groqChat([{role:'system',content:'Du bist Deutschlehrerin. Antworte NUR mit gültigem JSON.'},{role:'user',content:`Gib 20 häufige, nützliche deutsche Nomen zum Thema „${t}“ für Niveau ${st.level}. Nur Nomen mit genau einem korrekten Artikel (keine Wörter mit mehreren Artikeln, keine Pluralwörter). Form: {"nouns":[{"a":"der","w":"Wort ohne Artikel","p":"Plural ohne Artikel oder leer","en":"English"}]}`}],{max:2500,temp:.3});
+      const have=new Set(allNouns().map(n=>n.w.toLowerCase())),topic=t.charAt(0).toUpperCase()+t.slice(1);
+      const add=(r.nouns||[]).filter(n=>n&&['der','die','das'].includes(n.a)&&typeof n.w==='string'&&/^[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,30}$/.test(n.w.trim())&&!have.has(n.w.trim().toLowerCase())).map(n=>({a:n.a,w:n.w.trim(),p:String(n.p||'').trim(),en:String(n.en||'').trim(),t:topic}));
+      if(!add.length)throw{code:'parse'};
+      st.artCustom=[...(st.artCustom||[]),...add].slice(-600);save();
+      artRound(shuffle(add).slice(0,15),topic,false);
+    }catch(e){m.textContent=ERR(e)}
+  };
+}
+function artRound(list,title,blitz){
+  if(!list.length)return artikelHome('Keine Wörter gefunden.');
+  active=true;V.onclick=null;
+  let i=0,score=0,wrong=[],locked=false,left=60,timer=null;
+  const total=list.length;
+  V.innerHTML=`<div class="rh"><button class="back" id="arb">← Zurück</button><span>${esc(title)}</span><span class="mute" id="acnt"></span></div><div class="bar"><i id="abar"></i></div>
+  <div class="artcard" id="acard"><div class="artw" id="aw"></div><div class="mute" id="aen"></div><div id="ares"></div></div>
+  <div class="artbtns"><button class="ab der" data-a="der">der</button><button class="ab die" data-a="die">die</button><button class="ab das" data-a="das">das</button></div>
+  <div class="row" id="anext"></div>`;
+  const show=()=>{
+    const n=list[i];locked=false;
+    $('#acard').className='artcard';$('#aw').textContent=n.w;$('#aen').textContent=n.en||'';$('#ares').innerHTML='';$('#anext').innerHTML='';
+    V.querySelectorAll('.ab').forEach(b=>{b.disabled=false;b.classList.remove('hit')});
+    $('#acnt').textContent=blitz?`${left}s · ${score}`:`${i+1}/${total}`;
+    $('#abar').style.width=(blitz?(60-left)/60:i/total)*100+'%';
+  };
+  const next=()=>{i++;if(i>=total||(blitz&&left<=0))return finish();show()};
+  const answer=a=>{
+    if(locked)return;locked=true;const n=list[i],ok=a===n.a;
+    if(ok)score++;else wrong.push(n);artGrade(n,ok);save();
+    V.querySelectorAll('.ab').forEach(b=>{b.disabled=true;if(b.dataset.a===n.a)b.classList.add('hit')});
+    $('#acard').className='artcard '+(ok?'ok':'bad');
+    $('#ares').innerHTML=`<p style="margin:10px 0 0;font-size:20px"><b class="c-${n.a}">${n.a} ${esc(n.w)}</b>${n.p?` <span class="mute">· die ${esc(n.p)}</span>`:''}</p><p class="hint">${esc(artRule(n))}</p>`;
+    speak(n.a+' '+n.w);
+    if(ok||blitz)setTimeout(next,ok?(blitz?450:1100):1600);
+    else $('#anext').innerHTML='<button class="btn" id="ago">Weiter</button>',$('#ago').onclick=next;
+  };
+  const finish=()=>{
+    clearInterval(timer);active=false;document.removeEventListener('keydown',keys);
+    const xp=score*(blitz?1:2)+3;addXP(xp);logResult('artikel',title)(score,blitz?i:total);
+    let rec='';if(blitz&&score>(st.artBest||0)){st.artBest=score;save();rec='<p><b>Neuer Rekord!</b></p>'}
+    V.innerHTML=`<div class="card end"><div class="big">${score}${blitz?'':'/'+total}</div><h2>${blitz?'richtige in 60 Sekunden':score/total>=.9?'Ausgezeichnet!':score/total>=.6?'Gut gemacht!':'Weiter üben – das wird!'}</h2>${rec}<p class="mute">+${xp} XP</p>
+    ${wrong.length?`<div style="text-align:left;margin-top:12px"><p class="lab">Diese Wörter kommen bald wieder</p>${[...new Map(wrong.map(n=>[n.w,n])).values()].map(n=>`<div class="ex"><div><b class="c-${n.a}">${n.a} ${esc(n.w)}</b><small>${esc(n.en||'')}</small></div><button class="spk" data-say="${esc(n.a+' '+n.w)}" aria-label="Anhören">${SPK}</button></div>`).join('')}</div>`:''}
+    <div class="row" style="justify-content:center"><button class="btn y" id="aagain">Nochmal</button><button class="btn ghost" id="aback">Fertig</button></div></div>`;
+    $('#aagain').onclick=()=>blitz?artRound(artPick(allNouns(),80),title,true):artRound(title==='Schwere Wörter'?shuffle(allNouns().filter(n=>{const r=artRec(n.w);return r&&r.bad>0&&r.s<3})).slice(0,15):artPick(list.length>=15?list:allNouns(),15),title,false);
+    $('#aback').onclick=()=>artikelHome();
+  };
+  const keys=e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const k={'1':'der','2':'die','3':'das'}[e.key];if(k)answer(k);else if(e.key==='Enter'&&$('#ago'))$('#ago').click()};
+  document.addEventListener('keydown',keys);
+  artStop=()=>{clearInterval(timer);document.removeEventListener('keydown',keys)};
+  V.onclick=e=>{const b=e.target.closest('.ab');if(b)answer(b.dataset.a)};
+  $('#arb').onclick=()=>{clearInterval(timer);document.removeEventListener('keydown',keys);active=false;artikelHome()};
+  if(blitz)timer=setInterval(()=>{left--;$('#acnt')&&($('#acnt').textContent=`${left}s · ${score}`);$('#abar')&&($('#abar').style.width=(60-left)/60*100+'%');if(left<=0){clearInterval(timer);if(!locked)finish()}},1000);
+  show();
+}
+
 /* ---------- Einstellungen ---------- */
 const MODELS=[['openai/gpt-oss-120b','GPT-OSS 120B – empfohlen'],['llama-3.3-70b-versatile','Llama 3.3 70B'],['openai/gpt-oss-20b','GPT-OSS 20B – schneller'],['qwen/qwen3.8-27b','Qwen 3.8 27B – Vorschau']];
 function einstellungen(){
@@ -853,7 +1007,8 @@ function einstellungen(){
   V.innerHTML=`<h1>Einstellungen</h1>
   <div class="card"><h3>KI-Schlüssel (Groq, kostenlos)</h3>
   <p class="mute">${st.key?'Ein Schlüssel ist gespeichert – nur auf diesem Handy.':'Noch kein Schlüssel gespeichert.'} Hol dir einen unter <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>.</p>
-  <div class="keyrow"><input type="password" id="keyin" placeholder="${st.key?'•••••••• neuer Schlüssel':'gsk_…'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="keysave">Speichern</button></div><p class="note" id="keymsg"></p>
+  <div class="keyrow"><input type="password" id="keyin" placeholder="${st.key?'•••••••• neuer Schlüssel':'gsk_…'}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="keysave">Speichern</button></div><div class="row"><button class="btn ghost sm" id="paste">Aus Zwischenablage einfügen</button>${st.key?'<button class="btn ghost sm" id="copykey">Schlüssel kopieren</button>':''}</div><p class="note" id="keymsg"></p>
+  <p class="note">iPhone: Safari und das Home-Bildschirm-Symbol haben getrennte Speicher. Tippe hier auf „Schlüssel kopieren“ und in der anderen Version auf „Aus Zwischenablage einfügen“. Deine Lerndaten überträgst du mit Backup speichern/laden.</p>
   <label class="lab" for="model" style="margin-top:12px;display:block">Modell für Lena</label><select id="model">${MODELS.map(([v,t])=>`<option value="${v}"${v===st.model?' selected':''}>${t}</option>`).join('')}</select>
   <p class="note">Wenn das Limit erreicht ist, springt automatisch Llama 3.3 ein.</p></div>
   <div class="card"><h3>Lernen</h3><div class="set"><label for="lv">Mein Niveau</label><select id="lv" style="width:auto">${['A2','B1','B2','C1'].map(x=>`<option${x===st.level?' selected':''}>${x}</option>`).join('')}</select></div></div>
@@ -862,7 +1017,7 @@ function einstellungen(){
   <div class="row"><button class="btn ghost sm" data-say="Hallo! Ich bin Lena. Schön, dass du heute Deutsch übst.">${SPK} Stimme testen</button></div>
   <div class="set" style="margin-top:14px">${sw('slow',st.slow,'Langsamer sprechen')}${sw('auto',st.auto,'Lenas Antworten automatisch vorlesen')}${sw('autos',st.autoSend,'Nach der Aufnahme automatisch senden')}</div>
   <p class="note">Tipp: Mehr Stimmen gibt es in den Handy-Einstellungen unter Sprachausgabe (Android) bzw. Bedienungshilfen › Gesprochene Inhalte (iPhone).</p></div>
-  <div class="card"><h3>Deine Daten</h3><p class="mute">Alles bleibt auf diesem Handy: ${st.convs.length} Gespräche, ${st.mistakes.length} Korrekturen, ${st.words.length} Wörter. Mach ab und zu ein Backup – wenn Browserdaten gelöscht werden, ist sonst alles weg.</p>
+  <div class="card"><h3>Deine Daten</h3><p class="mute">Alles bleibt auf diesem Handy: ${st.convs.length} Gespräche, ${st.mistakes.length} Korrekturen, ${st.words.length} Wörter. Mach ab und zu ein Backup – wenn Browserdaten gelöscht werden, ist sonst alles weg.</p><p class="note" id="persist"></p>
   <div class="row"><button class="btn" id="exp">Backup speichern</button><label class="btn ghost" for="imp" style="cursor:pointer">Backup laden</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
   <div class="row"><button class="btn ghost danger" id="wipe">Alles löschen</button></div><p class="note" id="datamsg"></p></div>`;
   bindKey(()=>einstellungen());
@@ -870,6 +1025,7 @@ function einstellungen(){
   $('#lv').onchange=e=>{st.level=e.target.value;save()};
   $('#voice').onchange=e=>{st.voice=e.target.value;save()};
   [['slow','slow'],['auto','auto'],['autos','autoSend']].forEach(([id,k])=>{$('#'+id).onclick=e=>{st[k]=!st[k];save();e.currentTarget.setAttribute('aria-pressed',st[k])}});
+  try{navigator.storage&&navigator.storage.persisted&&navigator.storage.persisted().then(p=>{const e=$('#persist');if(e)e.textContent=p?'Speicher: dauerhaft geschützt ✓':(isIOS&&!isStandalone?'Speicher: Safari kann ihn nach einigen Tagen löschen – nutze das Home-Bildschirm-Symbol.':'Speicher: normal (Backup empfohlen).')})}catch(e){}
   const dm=t=>{$('#datamsg').textContent=t};
   $('#exp').onclick=()=>{const d={...st,app:'deutsch-taeglich',exported:new Date().toISOString()};delete d.key;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=`deutsch-taeglich-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);dm('Backup gespeichert (Downloads).')};
   $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.app!=='deutsch-taeglich')throw 0;const k=st.key;delete d.app;delete d.exported;delete d.key;Object.assign(st,d);st.key=k;st.profile=Object.assign({summary:'',focus:[],interests:[],level:''},st.profile||{});save();renderTop();dm('Backup geladen.')}catch(_){dm('Diese Datei ist kein gültiges Backup.')}};

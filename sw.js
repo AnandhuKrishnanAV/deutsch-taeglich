@@ -1,5 +1,5 @@
 // Keeps the app shell available offline. Always tries the network first so updates arrive.
-const CACHE = 'deutsch-taeglich-v2';
+const CACHE = 'deutsch-taeglich-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {
